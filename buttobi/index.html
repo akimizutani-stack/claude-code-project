@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ブットビ！！アリーナ</title>
+<meta name="claude:search" content="スマホで遊ぶ、オリジナルの場外ふっとばし対戦アクションゲーム。パンチ、波動、魔法、バリア、超ワザで相手をステージの外へ飛ばす。アドベンチャーで倒した相手が仲間になり、50体から3体のチームを編成して種族値やワザを変えられる。コミック風のちびキャラ。Original platform fighter for phones with 50 fighters, adventure mode and team building.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud" hidden></div>
+<button id="pz" hidden aria-label="いちじ停止"><svg viewBox="0 0 24 24" width="22"><path d="M7 4v16M17 4v16" stroke="#1d1a2b" stroke-width="5" stroke-linecap="round"/></svg></button>
+<div id="ctl" hidden>
+  <div id="stick"><i><b></b></i></div>
+  <div id="pad">
+    <button data-k="u" class="ku"><span>超</span></button><button data-k="m" class="km"><span>魔法</span></button><button data-k="w" class="kw"><span>波動</span></button>
+    <button data-k="g" class="kg"><span>バリア</span></button><button data-k="p" class="kp"><span>パンチ</span></button><button data-k="j" class="kj"><span>ジャンプ</span></button>
+  </div>
+</div>
+<main id="ui"></main>
+<script src="data.js"></script>
+<script src="draw.js"></script>
+<script src="battle.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
