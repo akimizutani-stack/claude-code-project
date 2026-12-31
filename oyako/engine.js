@@ -106,7 +106,7 @@ const Asobi = (() => {
         s.into = cleanSprite(q.into, keys, { e: '🧺' }); s.friends = list(q.friends, keys, 6, []);
         const lim = { collect: [3, 40, 12], tap: [3, 20, 8], put: [3, 40, 10], catch: [3, 25, 10], chase: [1, 15, 5], run: [6, 30, 12], rub: [4, 16, 9], grow: [1, 1, 1], stack: [3, 14, 7], wait: [3, 9999, 100], open: [1, 6, 3] }[q.k]; s.n = num(q.n, ...lim);
         if (q.k === 'wait') { s.unit = str(q.unit, 6); s.label = str(q.label, 12); s.scenes = (Array.isArray(q.scenes) ? q.scenes : []).filter(v => Object.hasOwn(SCENES, v)).slice(0, 6); }
-        s.bag = !!q.bag; if (q.k === 'rub') s.mud = !!s.tool && !list(q.items, keys, 1, null); // よごれの絵がない時だけ、どろにする
+        s.bag = !!q.bag; if (q.k === 'rub') s.mud = q.mud === true || !!s.tool && !list(q.items, keys, 1, null); // よごれの絵がない時だけ、どろにする
       }
       if (Object.hasOwn(SCENES, q.scene)) s.scene = q.scene; steps.push(s);
     }
