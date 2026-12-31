@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>とどいた 絵本</title>
-<meta name="description" content="子どもが話したことばで できた、小さな絵本です。">
+<meta name="description" content="子どもの ひとことから うまれた、しかけ絵本です。">
 <meta property="og:title" content="絵本が とどきました">
-<meta property="og:description" content="子どもが話したことばで できた、小さな絵本です">
+<meta property="og:description" content="子どもの ひとことから うまれた、しかけ絵本です">
 <meta property="og:image" content="https://akimizutani-stack.github.io/claude-code-project/img/ehon.jpg">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -21,13 +21,13 @@
 <h2>折り方</h2><ol class="note"><li>点線で折って、8つに分かれる折り目をつけます。</li><li>短い辺どうしを合わせて半分に折り、折った側から赤い線だけをはさみで切ります。</li><li>開いて、長い辺どうしを合わせて半分に折ります。</li><li>両はしを中へ押すと、まん中が開いて十字になります。表紙が前にくるように、ぐるりと巻いて閉じます。</li></ol></div>
 <a class="a" href="./">この絵本の つくり方</a></section>
 <div id="g" hidden></div>
-<script src="art.js"></script><script src="book.js"></script>
+<script src="art.js"></script><script src="play.js"></script><script src="book.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i);let b=null,v=null,url='',job=null;
-const load=async()=>{v?.stop();v=null;$('g').hidden=true;$('pp').hidden=true;job=null;b=await Ehon.unpack(location.hash.slice(1));$('go').hidden=$('pr').hidden=$('c').hidden=!b;$('t').textContent=b?b.title:'絵本が 見つかりません';$('p').textContent=b?[Ehon.day(b),b.by&&b.by+'の おはなし'].filter(Boolean).join('　'):'リンクが途中で切れているかもしれません。もう一度送ってもらってください。';if(!b)return;document.title=b.title;await document.fonts.load('500 40px "Kiwi Maru"',b.title).catch(()=>{});Ehon.coverArt($('c'),b)};
-$('go').onclick=()=>{$('g').hidden=false;v=Ehon.open($('g'),b,{onClose(){v?.stop();v=null;$('g').hidden=true}})};
-const paper=()=>job??=(async()=>{const c=await Ehon.sheet(b);const f=await new Promise(r=>c.toBlob(r,'image/png'));if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);$('im').src=url;await $('im').decode().catch(()=>{})})();
+const $=i=>document.getElementById(i);let b=null,v=null,url='',job=null,ch={};
+const load=async()=>{v?.stop();v=null;$('g').hidden=true;$('pp').hidden=true;job=null;ch={};b=await Ehon.unpack(location.hash.slice(1));$('go').hidden=$('pr').hidden=$('c').hidden=!b;$('t').textContent=b?b.title:'絵本が 見つかりません';$('p').textContent=b?[Ehon.day(b),b.by&&b.by+'の おはなし'].filter(Boolean).join('　'):'リンクが途中で切れているかもしれません。もう一度送ってもらってください。';if(!b)return;document.title=b.title;await document.fonts.load('500 40px "Kiwi Maru"',b.title).catch(()=>{});Ehon.coverArt($('c'),b)};
+$('go').onclick=()=>{$('g').hidden=false;v=Ehon.open($('g'),b,{onClose(f,c){ch={...c};job=null;$('pp').hidden=true;v?.stop();v=null;$('g').hidden=true}})};
+const paper=()=>job??=(async()=>{const c=await Ehon.sheet(b,2800,ch);const f=await new Promise(r=>c.toBlob(r,'image/png'));if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);$('im').src=url;await $('im').decode().catch(()=>{})})();
 $('pr').onclick=async()=>{const q=$('pr');q.disabled=true;q.textContent='つくっています';try{await paper();$('pp').hidden=false;$('pp').scrollIntoView({behavior:'smooth'})}finally{q.disabled=false;q.textContent='紙の 小さな本に する'}};
 $('sv').onclick=()=>{const a=document.createElement('a');a.href=url;a.download='ehon.png';a.click()};$('pn').onclick=()=>window.print();
 addEventListener('hashchange',load);load();

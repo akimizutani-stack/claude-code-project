@@ -9,7 +9,7 @@ const Art = (() => {
     night: ['#18245c', '#4a5a9c', '#2d4a72', '#335f5c'], snow: ['#a9cdee', '#eef7ff', '#d3e4f5', '#ffffff'],
     autumn: ['#ffd29a', '#fff1d6', '#e0823d', '#c9a04c'], spooky: ['#2c1a55', '#8a4a8f', '#4b3270', '#6b4f3c'],
     xmas: ['#152a5e', '#4c6fae', '#8fb0d6', '#f2f7ff'], sweets: ['#ffd0e6', '#fff6e0', '#ffb3c9', '#f6cf96'],
-    room: ['#ffe3b0', '#fff3d9', '#f3c98a', '#d79a5e'], town: ['#93d5ff', '#f0faff', '#b7bfd0', '#a3a9b8'],
+    room: ['#ffe3b0', '#fff3d9', '#f3c98a', '#d79a5e'], evening: ['#1b2760', '#56619f', '#4a5480', '#5a6288'], town: ['#93d5ff', '#f0faff', '#b7bfd0', '#a3a9b8'],
     volcano: ['#ff9a6b', '#ffe0b8', '#a0503c', '#7d4634'], sky: ['#4fb4f5', '#d9f1ff', '#ffffff', '#f2f9ff']
   };
   const RB = ['#ff5a4e', '#ff9f2e', '#ffdb3a', '#4fc36a', '#4aa8f0', '#a56bea'];
@@ -39,9 +39,13 @@ const Art = (() => {
     car(c) { path('M-28-8L-16-32L16-32L30-8Z', '#cfeeff'); line('M0-32L0-8', '#fff', 5); box(-48, -12, 96, 34, 12, paint(c, 48)); line('M-29-8L-17-32L17-32L31-8', c === 'rainbow' ? RB[0] : c, 6); oval(-27, 23, 13, 13, INK); oval(27, 23, 13, 13, INK); oval(-27, 23, 5, 5, '#fff'); oval(27, 23, 5, 5, '#fff'); oval(44, 0, 4, 5, '#fff3b0'); },
     house(c) { box(-34, -6, 68, 50, 4, '#fff3d9'); path('M-46-4L0-46L46-4Z', paint(c, 46)); box(-10, 14, 20, 30, 3, '#a5673a'); }
   };
+  const SKIN = '#ffcc4d', FACE = { '👧': SKIN, '👦': SKIN, '🧒': SKIN, '👶': SKIN, '👩': SKIN, '👨': SKIN, '👵': SKIN, '👮': SKIN, '🧑': SKIN, '🧓': SKIN, '👴': SKIN, '👸': SKIN, '🤴': SKIN, '🐶': '#d9a066', '🐱': '#ffb02e', '🐻': '#8f5f4a', '🐰': '#d8d3d8', '🐼': '#3b3b47', '🐨': '#a3aab8', '🐯': '#ffa530', '🦁': '#f5b041', '🐮': '#f1ece6', '🐷': '#ffa8c0', '🐸': '#5fb54a', '🐵': '#9a6242', '🐭': '#b3b9c6', '🐹': '#f0b35e', '🦊': '#f07a2b', '🐺': '#8b93a3', '👹': '#e0492f', '🤖': '#9fb0c3', '👽': '#b9c4cf' }, GOWN = /👧|👩|👵|👸|🐰|🐷/u, WEAR = ['#ff6f61', '#3f8efc', '#45b36b', '#a56bea', '#ff9f2e', '#e0568f'];
+  const face = e => e && Object.hasOwn(FACE, e) ? FACE[e] : null;
+  function person(e, c, size) { const u = size / 100, skin = face(e), w = c || WEAR[(e.codePointAt(0) * 7) % 6]; x.save(); x.scale(u, u); line('M-9 34L-11 45M9 34L11 45', skin, 7); line('M-13 46L-9 46M9 46L15 46', INK, 7); line('M-12 13L-25 25M12 13L25 25', w === 'rainbow' ? RB[3] : w, 9); oval(-27, 27, 5, 5, skin); oval(27, 27, 5, 5, skin); path(GOWN.test(e) ? 'M-11 5L11 5L22 37Q0 43-22 37Z' : 'M-14 5Q0 2 14 5L15 37L2 37L0 31L-2 37L-15 37Z', paint(w, 24)); if (GOWN.test(e)) line('M-19 33Q0 39 19 33', '#fffa', 3); else { oval(0, 14, 1.700, 1.700, '#fffc'); oval(0, 23, 1.700, 1.700, '#fffc'); } x.restore(); x.font = `${size * .55}px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = INK; x.fillText(e, 0, -size * .19); }
   function draw(ctx, o, a, b, size) {
     const k = x; x = ctx; x.save(); x.translate(a, b);
     if (o.s) { x.scale(size / 100, size / 100); SHAPES[o.s](o.c); }
+    else if (face(o.e)) person(o.e, o.c, size);
     else { x.font = `${size * .86}px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = INK; x.fillText(o.e, 0, size * .05); }
     x.restore(); x = k;
   }
@@ -55,13 +59,13 @@ const Art = (() => {
     if (!o || typeof o !== 'object') return d;
     if (typeof o.use === 'string' && keys.includes(o.use)) return { use: o.use };
     if (typeof o.s === 'string' && Object.hasOwn(SHAPES, o.s)) return { s: o.s, c: colour(o.c) || (o.s === 'mound' || o.s === 'hole' ? '#94603a' : '#ff86b6') };
-    return isEmoji(o.e) ? { e: o.e } : d;
+    return isEmoji(o.e) ? colour(o.c) ? { e: o.e, c: colour(o.c) } : { e: o.e } : d;
   }
   const b64 = u => { let s = ''; for (const c of u) s += String.fromCharCode(c); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
   const unb64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-  async function pipe(u, st, max = 40000) { const r = new Blob([u]).stream().pipeThrough(st).getReader(), out = []; let n = 0; for (;;) { const { done, value } = await r.read(); if (done) break; n += value.length; if (n > max) { r.cancel(); throw new Error('big'); } out.push(value); } const a = new Uint8Array(n); let o = 0; for (const c of out) { a.set(c, o); o += c.length; } return a; }
+  async function pipe(u, st, max = 60000) { const r = new Blob([u]).stream().pipeThrough(st).getReader(), out = []; let n = 0; for (;;) { const { done, value } = await r.read(); if (done) break; n += value.length; if (n > max) { r.cancel(); throw new Error('big'); } out.push(value); } const a = new Uint8Array(n); let o = 0; for (const c of out) { a.set(c, o); o += c.length; } return a; }
   const zip = async o => { const u = new TextEncoder().encode(JSON.stringify(o)); return typeof CompressionStream === 'function' ? 'z' + b64(await pipe(u, new CompressionStream('deflate-raw'))) : 'p' + b64(u); };
-  const unzip = async h => { try { if (h.length > 12000) return null; let u = unb64(h.slice(1)); if (h[0] === 'z') u = await pipe(u, new DecompressionStream('deflate-raw')); else if (h[0] !== 'p') return null; return JSON.parse(new TextDecoder().decode(u)); } catch { return null; } };
+  const unzip = async h => { try { if (h.length > 20000) return null; let u = unb64(h.slice(1)); if (h[0] === 'z') u = await pipe(u, new DecompressionStream('deflate-raw')); else if (h[0] !== 'p') return null; return JSON.parse(new TextDecoder().decode(u)); } catch { return null; } };
   return { SCENES, SHAPES, draw, str, num, colour, cleanSprite, zip, unzip, clamp };
 })();
 if (typeof module !== 'undefined') globalThis.Art = Art;
