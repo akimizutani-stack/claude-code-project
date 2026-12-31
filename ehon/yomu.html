@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>とどいた 絵本</title>
+<meta name="description" content="子どもが話したことばで できた、小さな絵本です。">
+<meta property="og:title" content="絵本が とどきました">
+<meta property="og:description" content="子どもが話したことばで できた、小さな絵本です">
+<meta property="og:image" content="https://akimizutani-stack.github.io/claude-code-project/img/ehon.jpg">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@500&family=Klee+One:wght@600&display=swap">
+<link rel="stylesheet" href="app.css"><link rel="stylesheet" href="book.css">
+<style>ol{margin:0;padding-left:1.5em;display:grid;gap:8px}#im{width:100%;display:block;border-radius:4px}
+@media print{@page{size:A4 landscape;margin:0}html,body{height:auto;background:#fff}#m>:not(#pp),#pp>:not(#im),#g{display:none!important}.pane{padding:0;max-width:none;display:block}#pp{display:block}#im{width:297mm;height:209.5mm;border-radius:0}}</style>
+</head>
+<body>
+<section class="pane" id="m"><div class="mid" style="display:flex;flex-direction:column;gap:14px"><canvas id="c" width="600" height="850" style="width:230px;border-radius:3px 9px 9px 3px;box-shadow:0 8px 18px #0a1030aa" hidden></canvas><h1 id="t">よみこみちゅう</h1><p id="p"></p></div>
+<button class="a m" id="go" hidden>よむ</button><button class="a" id="pr" hidden>紙の 小さな本に する</button>
+<div id="pp" class="gr" hidden><h2>A4の紙1枚で、8ページの本</h2><img id="im" alt="印刷用の紙面。8ページ分がA4横1枚に並んでいます"><button class="a m" id="sv">画像を ほぞん</button><button class="a" id="pn">いま 印刷する</button><p class="note">家のプリンターか、画像を受けつけるコンビニのプリントサービスで刷れます。A4・横・片面、余白が選べるなら「なし」か「小さめ」で刷ってください。保存できない時は、画像を長押しするか、SafariやChromeで開き直してください。</p>
+<h2>折り方</h2><ol class="note"><li>点線で折って、8つに分かれる折り目をつけます。</li><li>短い辺どうしを合わせて半分に折り、折った側から赤い線だけをはさみで切ります。</li><li>開いて、長い辺どうしを合わせて半分に折ります。</li><li>両はしを中へ押すと、まん中が開いて十字になります。表紙が前にくるように、ぐるりと巻いて閉じます。</li></ol></div>
+<a class="a" href="./">この絵本の つくり方</a></section>
+<div id="g" hidden></div>
+<script src="art.js"></script><script src="book.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);let b=null,v=null,url='',job=null;
+const load=async()=>{v?.stop();v=null;$('g').hidden=true;$('pp').hidden=true;job=null;b=await Ehon.unpack(location.hash.slice(1));$('go').hidden=$('pr').hidden=$('c').hidden=!b;$('t').textContent=b?b.title:'絵本が 見つかりません';$('p').textContent=b?[Ehon.day(b),b.by&&b.by+'の おはなし'].filter(Boolean).join('　'):'リンクが途中で切れているかもしれません。もう一度送ってもらってください。';if(!b)return;document.title=b.title;await document.fonts.load('500 40px "Kiwi Maru"',b.title).catch(()=>{});Ehon.coverArt($('c'),b)};
+$('go').onclick=()=>{$('g').hidden=false;v=Ehon.open($('g'),b,{onClose(){v?.stop();v=null;$('g').hidden=true}})};
+const paper=()=>job??=(async()=>{const c=await Ehon.sheet(b);const f=await new Promise(r=>c.toBlob(r,'image/png'));if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);$('im').src=url;await $('im').decode().catch(()=>{})})();
+$('pr').onclick=async()=>{const q=$('pr');q.disabled=true;q.textContent='つくっています';try{await paper();$('pp').hidden=false;$('pp').scrollIntoView({behavior:'smooth'})}finally{q.disabled=false;q.textContent='紙の 小さな本に する'}};
+$('sv').onclick=()=>{const a=document.createElement('a');a.href=url;a.download='ehon.png';a.click()};$('pn').onclick=()=>window.print();
+addEventListener('hashchange',load);load();
+}
+</script>
+</body>
+</html>

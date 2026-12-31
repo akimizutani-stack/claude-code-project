@@ -1,0 +1,13 @@
+.eh{background:#1f2a4d;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.eh-b{position:absolute;inset:64px 12px 84px;margin:auto;max-width:620px;max-height:920px;background:#fbfaf6;color:#26304f;border-radius:4px 14px 14px 4px;box-shadow:0 14px 34px #0a1030aa,inset 9px 0 12px -9px #26304f55;display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y pinch-zoom;transform-origin:0 50%}
+.eh-c{display:block;width:100%;flex:1 1 0;min-height:0;cursor:pointer}
+.eh-t{flex:0 0 32%;padding:10px 24px;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:.5em;overflow:hidden;font:600 28px/1.6 "Klee One","Hiragino Maru Gothic ProN",sans-serif;text-align:center}
+.eh-t p{margin:0;word-break:auto-phrase;overflow-wrap:anywhere;text-wrap:balance}.eh-t .ka{white-space:nowrap}.eh-t small{font-size:max(14px,.5em);line-height:1.6}
+.cv .eh-t{flex-basis:26%;font-family:"Kiwi Maru","Hiragino Maru Gothic ProN",sans-serif;font-weight:500;line-height:1.35}
+.leaf{pointer-events:none;z-index:2;backface-visibility:hidden}
+.eh-n{position:absolute;left:0;right:0;bottom:12px;max-width:644px;margin:auto;padding:0 12px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;color:#dfe5ff;font:500 16px "Kiwi Maru",sans-serif}
+.eh button{width:60px;height:60px;border:0;border-radius:50%;background:#35437a;color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;touch-action:manipulation;pointer-events:auto}.eh button svg{width:30px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.eh button:disabled{visibility:hidden}.eh button:focus-visible{outline:4px solid #ffd27a;outline-offset:3px}
+.eh .eh-x.gl{background:#ffd27a;color:#26304f;animation:eh-g 1.4s infinite alternate ease-in-out}@keyframes eh-g{to{box-shadow:0 0 0 9px #ffd27a4d}}
+.eh .eh-q{position:absolute;top:9px;right:10px;width:46px;height:46px;background:none;color:#dfe5ff}.eh .eh-q svg{width:24px}
+@media(orientation:landscape) and (max-height:560px){.eh-b{inset:10px 82px;max-width:none;flex-direction:row}.eh-c{width:0;height:100%;flex:1.35 1 0}.eh-t{flex:1 1 0!important;padding:14px 20px}.eh-n{inset:auto 8px 14px;max-width:none;padding:0}.eh-i{display:none}.eh .eh-q{right:16px}}
+@media(prefers-reduced-motion:reduce){.eh .eh-x.gl{animation:none}}

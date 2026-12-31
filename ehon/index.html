@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>おはなし絵本</title>
+<meta name="claude:search" content="小さい子どもが話したお話を、言葉を書き直さずに、そのまま小さな絵本にするページ。親が声か文字で入れると、ページの区切りと切り紙の絵と題名がつき、寝る前に親子でめくって読める。さわると絵が少し動く。日付と一緒に本棚に残り、リンクで送ったり、A4の紙1枚で折り本にしたりできる。見本の絵本つき。Turns a toddler's own spoken story into a picture book.">
+<meta name="description" content="子どもが話したお話を、そのままの言葉で小さな絵本にします。">
+<meta property="og:title" content="きょうの おはなしが、絵本になる。">
+<meta property="og:description" content="子どもが話したことばを、書き直さずに小さな絵本にします">
+<meta property="og:image" content="https://akimizutani-stack.github.io/claude-code-project/img/ehon.jpg">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@500&family=Klee+One:wght@600&display=swap">
+<link rel="stylesheet" href="app.css"><link rel="stylesheet" href="book.css">
+</head>
+<body>
+<section class="pane" id="home"><h1>きょうの おはなしが、<wbr>絵本になる。</h1><p>子どもが話してくれた、ちょっと変なお話。書き直さずに、そのままの言葉で小さな絵本にします。</p>
+<button class="a m" id="mic" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg><span id="mt">じゅんびちゅう</span></button>
+<div id="mine" hidden><h2 style="margin:14px 0 16px">ことばの本棚</h2><ul class="shelf" id="alb"></ul></div>
+<div><h2 style="margin:14px 0 16px">みほん</h2><ul class="shelf" id="sam"></ul></div>
+<div id="ask" class="gr" hidden><h2 style="margin-top:18px">おはなしを きかせてください</h2><p>お子さんが最近してくれたお話を、まちがいも、とちゅうで変わった話も、そのまま入れてください。コピーして、このページを送ってくれた人に返信すると届きます。このページから自動で送られることはありません。</p><label>子どもの ことば<textarea id="aw" maxlength="700"></textarea></label><button class="a m" id="ac">ことばを コピーする</button><p id="am" role="status"></p></div>
+<div style="display:grid;gap:8px;margin-top:16px"><h2>ことばは、書き直しません</h2><p class="note">AIが決めるのは、ページの区切りと、絵と、題名だけです。言いまちがいも、いまだけの言い方も、そのまま残ります。点数も、つぎつぎ見せるしかけもありません。1冊は、数分で読みおわります。</p></div></section>
+<section class="pane" id="talk" hidden><h2 id="tt">きょうは どんな おはなし？</h2><p id="ti" role="status"></p><label id="wl"><span id="ws">子どもの ことば（ききまちがいだけ 直してください）</span><textarea id="wo" maxlength="700"></textarea></label><label id="nl">話した人の よびな（なくてもOK。本名は さけてね）<input type="text" id="ni" maxlength="12" autocomplete="off"></label><p id="er" class="msg" hidden role="alert"></p><button class="a m" id="mak">絵本に する</button><button class="a" id="bk">もどる</button></section>
+<section class="pane mid" id="mk" hidden><canvas id="mc" width="640" height="560" style="width:min(100%,320px)"></canvas><h2>ページを つくっています</h2><p id="mw" style="min-height:3.5em;font:600 20px/1.75 'Klee One',sans-serif"></p><button class="a" id="st" style="max-width:320px">やめる</button></section>
+<section class="pane" id="end" hidden><div class="mid" style="display:flex;flex-direction:column;gap:12px"><canvas id="ec" width="480" height="680" style="width:170px;border-radius:3px 9px 9px 3px;box-shadow:0 8px 18px #0a1030aa"></canvas><h2 id="et"></h2><p id="ew" class="note"></p></div>
+<button class="a m" id="ag">よむ</button><p id="eq" class="msg" hidden></p><div id="own" style="display:grid;gap:14px"><button class="a" id="fx">絵を なおす</button><label>題名<input type="text" id="ei" maxlength="24" autocomplete="off"></label><button class="a" id="cp">送るリンクを コピー</button><p id="cm" role="status" class="note">送った人は、読むほかに、A4の紙1枚の小さな本にもできます。お話の言葉はリンクの中に入ります。ほかの人の名前が出てくる時は、送る前に見てください。</p><button class="a" id="de">本棚から けす</button></div><button class="a" id="eh">本棚に もどる</button></section>
+<div id="g" hidden></div>
+<script src="art.js"></script><script src="book.js"></script><script src="prompt.js"></script><script src="samples.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),PLAY='https://akimizutani-stack.github.io/claude-code-project/ehon/yomu.html#',P=['home','talk','mk','end'];
+const cl=window.claude,use=n=>cl?.use?cl.use(n).catch(()=>null):Promise.resolve(null);
+let sample=null,dict=null,db=null,me=null,view=null,cur=null,fixing=false,abort=null,rec=null,base='',alb=[],raf=0,del=false;
+const show=p=>{for(const i of P)$(i).hidden=i!==p;$('g').hidden=p!=='read';if(p!=='read'){view?.stop();view=null}if(p!=='mk')cancelAnimationFrame(raf);scrollTo(0,0)};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fonts=t=>Promise.all([document.fonts.load('500 40px "Kiwi Maru"',t),document.fonts.load('600 40px "Klee One"',t)]).catch(()=>{});
+/* ---- 本棚：db があれば自分だけの場所へ、なければこの端末へ ---- */
+const KEY='ehon-v1',col=()=>'data/users/'+me,local=()=>{try{localStorage.setItem(KEY,JSON.stringify(alb.slice(0,60)))}catch{}};
+const keep=async g=>{const i=alb.findIndex(a=>a.id===g.id);i<0?alb.unshift(g):alb[i]=g;local();shelf();if(db&&me)await db.doc(col()+'/'+g.id).set(g).catch(()=>{})};
+const drop=async g=>{alb=alb.filter(a=>a.id!==g.id);local();shelf();if(db&&me)await db.doc(col()+'/'+g.id).delete().catch(()=>{})};
+const okay=a=>a&&typeof a.id==='string'&&typeof a.words==='string'&&Ehon.check(a.b);
+const load=async()=>{try{alb=JSON.parse(localStorage.getItem(KEY)||'[]').filter(okay)}catch{alb=[]}shelf();if(!db||!me)return;try{const s=await db.collection(col()).get();for(const d of s.docs){const v=d.data();if(okay(v)&&!alb.some(a=>a.id===v.id))alb.push(JSON.parse(JSON.stringify(v)))}alb.sort((a,b)=>(b.at||0)-(a.at||0));shelf()}catch{}};
+const card=(ul,b,f)=>{const li=document.createElement('li'),q=document.createElement('button'),c=document.createElement('canvas'),t=document.createElement('span');c.width=320;c.height=452;t.textContent=[Ehon.day(b),b.by].filter(Boolean).join('　')||b.title;q.setAttribute('aria-label',b.title);q.append(c,t);q.onclick=f;li.append(q);ul.append(li);fonts(b.title).then(()=>Ehon.coverArt(c,b))};
+const shelf=()=>{$('mine').hidden=!alb.length;$('alb').textContent='';for(const g of alb)card($('alb'),Ehon.check(g.b),()=>{cur=g;read()})};
+/* ---- よむ ---- */
+const read=()=>{show('read');view=Ehon.open($('g'),cur.b,{onClose:done})};
+const done=()=>{show('end');del=false;$('de').textContent='本棚から けす';const b=Ehon.check(cur.b);$('et').textContent=b.title;$('ei').value=b.title;$('ew').textContent=[Ehon.day(b),b.by].filter(Boolean).join('　');$('own').hidden=!!cur.sample;$('fx').hidden=!sample;$('eq').hidden=!b.ask;$('eq').textContent='つづきを きいてみる：「'+b.ask+'」';fonts(b.title).then(()=>Ehon.coverArt($('ec'),b))};
+$('ag').onclick=read;$('eh').onclick=()=>show('home');$('ei').onchange=()=>{const v=$('ei').value.trim();if(!v)return;cur.b.title=v;$('et').textContent=v;fonts(v).then(()=>Ehon.coverArt($('ec'),Ehon.check(cur.b)));keep(cur)};
+$('de').onclick=()=>{if(!del){del=true;$('de').textContent='もう一度おすと、けします';return}drop(cur);show('home')};
+$('cp').onclick=async()=>{try{const h=await Ehon.pack(cur.b);await navigator.clipboard.writeText(PLAY+h);$('cm').textContent='コピーしました。LINEなどに貼れます。紙の本にする時も、このリンクを開いてください。'}catch{$('cm').textContent='コピーできませんでした。ブラウザで開いて、もう一度おしてください。'}};
+/* ---- はなす ---- */
+const put=t=>{$('wo').value=(base+t).slice(0,700)},tip=s=>{$('ti').textContent=s};
+const talk=f=>{fixing=f;show('talk');$('tt').textContent=f?'絵の どこを なおす？':'きょうは どんな おはなし？';$('ws').textContent=f?'なおしたい ところ（ことばは 変わりません）':'子どもの ことば（ききまちがいだけ 直してください）';$('nl').hidden=f;$('er').hidden=true;$('wo').value='';base='';tip(f?'例：いぬを もっと 大きくして':'');$('mak').textContent=f?'絵を なおす':'絵本に する'};
+const KB='下の欄を押して、キーボードのマイクで話すか、文字で入れてください。';
+const listen=()=>{const on='きいています。おわったら、いちばん下のボタンを おしてください。';if(dict){dict.start().then(()=>tip(on)).catch(()=>tip(KB));return}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){tip(KB);return}try{const r=rec=new SR();r.lang='ja-JP';r.continuous=true;r.interimResults=true;r.onresult=e=>{if(rec===r)put([...e.results].map(q=>q[0].transcript).join(' '))};r.onerror=e=>{if(rec===r&&e.error!=='no-speech'&&e.error!=='aborted')tip(KB)};r.start();tip(on)}catch{tip(KB)}};
+const hush=async()=>{const r=rec;if(r){await new Promise(ok=>{r.onend=ok;setTimeout(ok,900);try{r.stop()}catch{ok()}});rec=null}try{await dict?.stop()}catch{}};
+$('mic').onclick=()=>{talk(false);listen()};$('fx').onclick=()=>talk(true);$('bk').onclick=()=>{hush();fixing?done():show('home')};
+/* ---- つくる ---- */
+const waiting=words=>{show('mk');const c=$('mc'),x=c.getContext('2d'),q=words.split(/[\s、。]+/).filter(Boolean),t0=performance.now(),C=['#ff8f6b','#7fd0ff','#8fd470','#ffd27a','#c9a0f0'];const f=n=>{const t=(n-t0)/1000;x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,320,280);for(let i=0;i<5;i++){const u=(t*.32+i/5)%1,e=1-Math.pow(1-Math.min(1,u*1.6),3),a=160+Math.sin(i*2.4)*110*(1-e),y=30+e*(150+i*3);x.save();x.globalAlpha=Math.min(1,u*8)*Math.min(1,(1-u)*6);x.translate(a,y);x.rotate((1-e)*2*(i%2?1:-1)+(i-2)*.05);x.shadowColor='#0a103099';x.shadowBlur=18;x.shadowOffsetY=8;x.fillStyle=i%2?'#fbfaf6':C[i];x.beginPath();x.roundRect(-50,-34,100,68,4);x.fill();x.shadowColor='transparent';if(i%2){x.fillStyle=C[i];x.beginPath();x.arc(-14,-4,16,0,7);x.fill();x.fillRect(12,-14,24,30)}x.restore()}$('mw').textContent=q.length?'「'+q[(t/1.9|0)%q.length].slice(0,40)+'」':'';raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
+const oops=e=>{show('talk');const m=$('er');m.hidden=false;m.textContent=e?.code==='rate_limited'?'いまは混んでいます。少し待ってから、もう一度おしてください。':e?.code==='not_granted'?'Claudeを使う許可がないため、作れませんでした。':'うまく作れませんでした。言葉はそのまま残っています。もう一度おしてください。'};
+$('mak').onclick=async()=>{await hush();const w=$('wo').value.trim();if(!w){tip('ことばを 入れてください。');$('wo').focus();return}const src=cur,fix=fixing,words=fix?src.words:w,by=fix?src.b.by:$('ni').value.trim(),day=fix?src.b.day:today();waiting(words);const a=abort=new AbortController(),t0=Date.now();
+  try{const p=fix?Tanomi.fix(words,src.b,w):Tanomi.make(w);let b=null,n=0;for(;n<2&&!b;n++)b=Ehon.make(await sample.json(p,{modelTier:'default',cache:false,signal:a.signal}),words,{by,day});if(a!==abort)return;if(!b)throw{};
+    if(fix)b.title=src.b.title;cur={id:fix?src.id:'e'+Date.now().toString(36),at:fix?src.at:Date.now(),words,b,sec:Math.round((Date.now()-t0)/1000)};keep(cur);read()}
+  catch(e){if(a===abort)oops(e)}};
+$('st').onclick=()=>{abort?.abort();abort=null;show('talk')};
+/* ---- はじめる ---- */
+MIHON.forEach(m=>{const b=Ehon.make(m.ai,m.words);card($('sam'),b,()=>{cur={sample:true,words:m.words,b};read()})});
+const none=()=>{$('mic').hidden=true;$('ask').hidden=false};
+if(!cl?.use)none();else{$('mic').hidden=false;$('mic').disabled=true;use('sample').then(s=>{sample=s;$('mic').disabled=!s;$('mt').textContent='おはなしを きく';if(!s)none()});
+  use('dictation').then(d=>{dict=d;d?.onPartial(({text})=>put(text));d?.onFinal(({text})=>{put(text);base=$('wo').value+' '})});
+  Promise.all([use('db'),use('user')]).then(async([d,u])=>{db=d;me=u?await u.id().catch(()=>null):null;load()})}
+$('ac').onclick=async()=>{const t=$('aw').value.trim(),m=$('am');if(!t){m.textContent='先に、ことばを入れてください。';$('aw').focus();return}try{await navigator.clipboard.writeText('おはなし：\n「'+t+'」');m.textContent='コピーしました。LINEなどに貼って送ってください。'}catch{$('aw').select();m.textContent='文字を選びました。長押しでコピーしてください。'}};
+const hot=cl?.hot,boot=d=>{load();if(d?.t){talk(false);$('wo').value=d.wo||'';$('ni').value=d.ni||''}};
+hot?.snapshot?.(()=>({wo:$('wo').value,ni:$('ni').value,t:!$('talk').hidden&&!fixing}));if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+}
+</script>
+</body>
+</html>
