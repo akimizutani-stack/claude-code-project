@@ -12,13 +12,16 @@ const Kit = (() => {
     const title = str(q.title, 20); if (!title) return null; const rec = q.rec && real(q.rec.score) !== null ? { by: str(q.rec.by, 10), score: num(q.rec.score, 0, 9999999, 0) } : null;
     return { v: 1, title, how: str(q.how, 60) || 'タップして あそぼう', scene: Object.hasOwn(Art.SCENES, q.scene) ? q.scene : 'field', by: str(q.by, 10), pics, knobs, code, ideas: (Array.isArray(q.ideas) ? q.ideas : []).map(i => str(i, 28)).filter(Boolean).slice(0, 3), from: (Array.isArray(q.from) ? q.from : []).slice(-6).map(f => ({ by: str(f?.by, 10), title: str(f?.title, 20) })), ...(rec && { rec }) };
   }
-  const pack = q => { const c = check(q), s = SAMPLES.find(a => a.code === c.code); return Art.zip({ ...c, ...(s && { code: '@' + s.id }) }); }, unpack = async h => check(await Art.unzip(h));
+  /* シール1まい */
+  const seal = q => { const p = q && typeof q === 'object' && cleanSprite(q.p, [], null), n = str(q?.n, 14); return p && n ? { n, p, f: Art.FIN.includes(q.f) ? q.f : 'puku', by: str(q.by, 10) } : null; };
+  const pack = q => { const c = check(q), s = SAMPLES.find(a => a.code === c.code); return Art.zip({ ...c, ...(s && { code: '@' + s.id }) }); }, unpack = async h => { const q = await Art.unzip(h); return q?.t === 'seal' ? { seal: seal(q) } : check(q); };
+  const omo = p => p.b ? 9 + (p.ashi === 'kin') * 9 + (p.ue ? 3 : 0) : p.a?.length || 0;
   /* 棚にならべる絵 */
   function cover(c, q) {
     const x = c.getContext('2d'), W = c.width, H = c.height, P = Object.values(q.pics).map(p => p.pic), put = (o, a, b, z, r = 0) => { const im = Art.sticker(o, z); x.save(); x.translate(a, b); x.rotate(r); x.drawImage(im, -z * .75, -z * .75, z * 1.5, z * 1.5); x.restore(); };
-    Art.land(x, W, H, q.scene); const big = P.slice(1).sort((a, b) => (b.a?.length || 0) - (a.a?.length || 0))[0]; if (big) put(big, W * .68, H * .33, W * .5, .1); if (P[1] && P[1] !== big) { put(P[1], W * .2, H * .28, W * .23, -.25); put(P[1], W * .87, H * .72, W * .2, .3); } if (P[2] && P[2] !== big && P[1] !== P[2]) put(P[2], W * .5, H * .62, W * .2, .2); put(P[0], W * .33, H * .7, W * .52, -.08);
+    Art.land(x, W, H, q.scene); const big = P.slice(1).sort((a, b) => omo(b) - omo(a))[0]; if (big) put(big, W * .68, H * .33, W * .5, .1); if (P[1] && P[1] !== big) { put(P[1], W * .2, H * .28, W * .23, -.25); put(P[1], W * .87, H * .72, W * .2, .3); } if (P[2] && P[2] !== big && P[1] !== P[2]) put(P[2], W * .5, H * .62, W * .2, .2); put(P[0], W * .33, H * .7, W * .52, -.08);
   }
-  const icon = (c, o) => { const z = c.width * .64; c.getContext('2d').clearRect(0, 0, c.width, c.height); const im = Art.sticker(o, z); c.getContext('2d').drawImage(im, (c.width - z * 1.5) / 2, (c.height - z * 1.5) / 2, z * 1.5, z * 1.5); };
+  const icon = (c, o, fin = '', f = 0) => { const z = c.width * (o.ue === 'ko' ? .6 : o.b ? .78 : .64), dy = c.height * (o.ue === 'ko' ? .15 : o.b && o.ue ? .06 : 0); c.getContext('2d').clearRect(0, 0, c.width, c.height); const im = Art.sticker(o, z, 1, f, fin); c.getContext('2d').drawImage(im, (c.width - z * 1.5) / 2, (c.height - z * 1.5) / 2 + dy, z * 1.5, z * 1.5); };
   /* 枠を1つ用意する。play のたびに新しくするので、前のゲームは残らない */
   function box(host, on) {
     const f = document.createElement('iframe'); f.setAttribute('sandbox', 'allow-scripts'); f.title = 'ゲーム'; f.src = 'run.html' + (window.GTEST ? '#test' : ''); let hello; const up = new Promise(r => { hello = r; });
@@ -27,5 +30,5 @@ const Kit = (() => {
   }
   /* 早回しで試し遊びをして、こわれていないかを調べる */
   const test = game => new Promise(ok => { const h = document.createElement('div'); h.style.cssText = 'position:absolute;width:2px;height:2px;overflow:hidden;opacity:0'; document.body.append(h); let b; const end = r => { clearTimeout(tm); b.close(); h.remove(); ok(r); }, tm = setTimeout(() => end({ ok: false, err: 'しらべられませんでした' }), 12000); b = box(h, m => { if (m.checked) end(m.checked); }); b.send({ check: 1, src: SRC, game }); });
-  return { SRC, check, pack, unpack, cover, icon, box, test };
+  return { SRC, check, seal, pack, unpack, cover, icon, box, test };
 })();
