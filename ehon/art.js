@@ -9,7 +9,7 @@ const Art = (() => {
     night: ['#18245c', '#4a5a9c', '#2d4a72', '#335f5c'], snow: ['#a9cdee', '#eef7ff', '#d3e4f5', '#ffffff'],
     autumn: ['#ffd29a', '#fff1d6', '#e0823d', '#c9a04c'], spooky: ['#2c1a55', '#8a4a8f', '#4b3270', '#6b4f3c'],
     xmas: ['#152a5e', '#4c6fae', '#8fb0d6', '#f2f7ff'], sweets: ['#ffd0e6', '#fff6e0', '#ffb3c9', '#f6cf96'],
-    room: ['#ffe3b0', '#fff3d9', '#f3c98a', '#d79a5e'], evening: ['#1b2760', '#56619f', '#4a5480', '#5a6288'], town: ['#93d5ff', '#f0faff', '#b7bfd0', '#a3a9b8'],
+    room: ['#ffe3b0', '#fff3d9', '#f3c98a', '#d79a5e'], asobi: ['#fff1cf', '#ffe3a8', '#ffd98f', '#e9b97c'], evening: ['#1b2760', '#56619f', '#4a5480', '#5a6288'], town: ['#93d5ff', '#f0faff', '#b7bfd0', '#a3a9b8'],
     volcano: ['#ff9a6b', '#ffe0b8', '#a0503c', '#7d4634'], sky: ['#4fb4f5', '#d9f1ff', '#ffffff', '#f2f9ff']
   };
   const RB = ['#ff5a4e', '#ff9f2e', '#ffdb3a', '#4fc36a', '#4aa8f0', '#a56bea'];
