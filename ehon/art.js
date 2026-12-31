@@ -42,10 +42,18 @@ const Art = (() => {
   const SKIN = '#ffcc4d', FACE = { '👧': SKIN, '👦': SKIN, '🧒': SKIN, '👶': SKIN, '👩': SKIN, '👨': SKIN, '👵': SKIN, '👮': SKIN, '🧑': SKIN, '🧓': SKIN, '👴': SKIN, '👸': SKIN, '🤴': SKIN, '🐶': '#d9a066', '🐱': '#ffb02e', '🐻': '#8f5f4a', '🐰': '#d8d3d8', '🐼': '#3b3b47', '🐨': '#a3aab8', '🐯': '#ffa530', '🦁': '#f5b041', '🐮': '#f1ece6', '🐷': '#ffa8c0', '🐸': '#5fb54a', '🐵': '#9a6242', '🐭': '#b3b9c6', '🐹': '#f0b35e', '🦊': '#f07a2b', '🐺': '#8b93a3', '👹': '#e0492f', '🤖': '#9fb0c3', '👽': '#b9c4cf' }, GOWN = /👧|👩|👵|👸|🐰|🐷/u, WEAR = ['#ff6f61', '#3f8efc', '#45b36b', '#a56bea', '#ff9f2e', '#e0568f'];
   const face = e => e && Object.hasOwn(FACE, e) ? FACE[e] : null;
   function person(e, c, size) { const u = size / 100, skin = face(e), w = c || WEAR[(e.codePointAt(0) * 7) % 6]; x.save(); x.scale(u, u); line('M-9 34L-11 45M9 34L11 45', skin, 7); line('M-13 46L-9 46M9 46L15 46', INK, 7); line('M-12 13L-25 25M12 13L25 25', w === 'rainbow' ? RB[3] : w, 9); oval(-27, 27, 5, 5, skin); oval(27, 27, 5, 5, skin); path(GOWN.test(e) ? 'M-11 5L11 5L22 37Q0 43-22 37Z' : 'M-14 5Q0 2 14 5L15 37L2 37L0 31L-2 37L-15 37Z', paint(w, 24)); if (GOWN.test(e)) line('M-19 33Q0 39 19 33', '#fffa', 3); else { oval(0, 14, 1.700, 1.700, '#fffc'); oval(0, 23, 1.700, 1.700, '#fffc'); } x.restore(); x.font = `${size * .55}px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = INK; x.fillText(e, 0, -size * .19); }
+  /* 何にでもつけられる顔 */
+  const eyes = (r = 7) => { for (const k of [-1, 1]) { oval(k * 21, -4, r, r * 1.2, '#2b2533'); oval(k * 21 + 2.500, -7, r * .36, r * .4, '#fff'); } }, cheeks = () => { oval(-36, 11, 8, 5.500, '#ff7f9c99'); oval(36, 11, 8, 5.500, '#ff7f9c99'); };
+  const FACES = {
+    niko() { cheeks(); eyes(); path('M-13 9Q0 31 13 9Z', '#c23b4e'); }, bikkuri() { cheeks(); eyes(9); oval(0, 20, 7, 9, '#c23b4e'); },
+    nemui() { cheeks(); line('M-28-3Q-21 5-14-3M14-3Q21 5 28-3', '#2b2533', 5); oval(0, 16, 5, 4, '#c23b4e'); }, naki() { cheeks(); eyes(); line('M-10 22Q0 11 10 22', '#c23b4e', 5); oval(-26, 14, 5, 8, '#59b8ff'); oval(26, 14, 5, 8, '#59b8ff'); },
+    oko() { eyes(); line('M-31-20L-13-14M31-20L13-14', '#2b2533', 5); line('M-11 20Q0 10 11 20', '#c23b4e', 5); }, pero() { cheeks(); eyes(); path('M-15 9Q0 27 15 9Z', '#c23b4e'); path('M0 15Q12 15 10 28Q4 35-1 27Z', '#ff8fa8'); }
+  };
   function draw(ctx, o, a, b, size) {
     const k = x; x = ctx; x.save(); x.translate(a, b);
-    if (o.s) { x.scale(size / 100, size / 100); SHAPES[o.s](o.c); }
-    else if (face(o.e)) person(o.e, o.c, size);
+    if (o.a) for (const p of o.a) { const u = size / 100; x.save(); if (p.d) { x.scale(u, u); x.translate(-50, -50); if (p.w) line(p.d, p.c || INK, p.w); else path(p.d, paint(p.c, 50)); } else { x.translate((p.x - 50) * u, (p.y - 50) * u); x.rotate((p.r || 0) * TAU / 360); if (p.f) { x.scale(p.z * u / 100, p.z * u / 100); FACES[p.f](); } else if (p.m) oval(0, 0, p.m[0] * u / 2, p.m[1] * u / 2, paint(p.c, 50 * u)); else draw(ctx, p, 0, 0, p.z * u); } x.restore(); }
+    else if (o.s) { x.scale(size / 100, size / 100); SHAPES[o.s](o.c); }
+    else if (face(o.e) && !o.h) person(o.e, o.c, size);
     else { x.font = `${size * .86}px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = INK; x.fillText(o.e, 0, size * .05); }
     x.restore(); x = k;
   }
@@ -54,10 +62,20 @@ const Art = (() => {
   const NAMED = { red: '#f2382c', pink: '#ff86b6', orange: '#ff9f2e', yellow: '#ffdb3a', green: '#4fc36a', lightblue: '#74d6ff', blue: '#3a6df0', purple: '#a56bea', white: '#ffffff', black: '#2b2533', brown: '#a5673a', gray: '#9aa0ad', gold: '#f3b71b', silver: '#c9d2de' };
   const colour = v => v === 'rainbow' ? v : /^#[0-9a-f]{6}$/i.test(v) ? v : Object.hasOwn(NAMED, v) ? NAMED[v] : null;
   const isEmoji = v => typeof v === 'string' && v.length <= 14 && /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(v) && !/[\p{L}<>&"']/u.test(v);
+  /* 部品を重ねて作る絵。座標は 0〜100 の四角の中 */
+  function parts(v) {
+    const out = []; for (const q of v.slice(0, 18)) { if (!q || typeof q !== 'object') continue; const c = colour(q.c), at = { x: num(q.x, -30, 130, 50), y: num(q.y, -30, 130, 50) }, r = num(q.r, -180, 180, 0), more = { ...at, z: num(q.z ?? q.size, 4, 150, 40), ...(r && { r }) };
+      if (typeof q.d === 'string' && /^\s*M[MLHVCSQTAZmlhvcsqtaz0-9.,\s-]{4,400}$/.test(q.d)) out.push({ d: q.d.trim(), c: c || '#2b2533', ...(num(q.w, 1, 30, 0) && { w: num(q.w, 1, 30, 0) }) });
+      else if (typeof q.f === 'string' && Object.hasOwn(FACES, q.f)) out.push({ f: q.f, ...more });
+      else if (Array.isArray(q.m)) out.push({ m: [num(q.m[0], 2, 130, 40), num(q.m[1], 2, 130, 40)], c: c || '#ffdb3a', ...at, ...(r && { r }) });
+      else { const s = cleanSprite({ e: q.e, s: q.s, c: q.c }, [], null); if (s) out.push({ ...s, ...((q.h || q.head) && s.e && { h: 1 }), ...more }); } }
+    return out.length ? out : null;
+  }
   function cleanSprite(o, keys, d) {
     if (typeof o === 'string') o = o[0] === '$' ? { use: o.slice(1) } : { e: o };
     if (!o || typeof o !== 'object') return d;
     if (typeof o.use === 'string' && keys.includes(o.use)) return { use: o.use };
+    if (Array.isArray(o.a)) { const a = parts(o.a); return a ? { a } : d; }
     if (typeof o.s === 'string' && Object.hasOwn(SHAPES, o.s)) return { s: o.s, c: colour(o.c) || (o.s === 'mound' || o.s === 'hole' ? '#94603a' : '#ff86b6') };
     return isEmoji(o.e) ? colour(o.c) ? { e: o.e, c: colour(o.c) } : { e: o.e } : d;
   }
