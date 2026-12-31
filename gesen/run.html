@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:">
+<title>ゲームの枠</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap">
+<style>html,body{margin:0;height:100%;background:#14181f;overflow:hidden}canvas{display:block;width:100vw;height:100vh;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+/* 子どもやAIが作ったプログラムを動かす枠。外のページの中身にも、ネットにもさわれない。
+   受け取るもの { play|check, src:{art,engine,tryout}, game }  返すもの { ready } { over } { err } { checked } */
+{
+  const up = parent, c = document.getElementById('c'), post = m => up.postMessage({ gesen: 1, ...m }, '*');
+  const HIDE = 'window,self,globalThis,document,parent,top,frames,location,navigator,history,fetch,XMLHttpRequest,WebSocket,Worker,postMessage,localStorage,sessionStorage,indexedDB,caches,open,setTimeout,setInterval,requestAnimationFrame,importScripts,alert,confirm,prompt';
+  /* eval は使えない場所があるので、ゲームの code は script として足して動かす */
+  const wrap = code => `function(${HIDE}){"use strict";return () => (${code}\n)}`;
+  let eng = null, raf = 0, last = 0, acc = 0, worker = null, seen = 0;
+  const load = (src, code) => { delete window.__g; const s = document.createElement('script'); s.textContent = `window.__g=(()=>{${src.art.replace(/^\s*/, '')}\n${src.engine}\nreturn{makeArt,makeEngine,rule:(${wrap(code)})()}})();`; document.body.append(s); s.remove(); const r = window.__g; delete window.__g; return r; };
+  const fail = e => { cancelAnimationFrame(raf); eng = null; post({ err: String(e?.message || e).slice(0, 200) }); };
+  const size = () => { const d = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight; if (!w || !h) return; c.width = w * d; c.height = h * d; eng?.fit(w, h, d); };
+  const frame = now => { raf = requestAnimationFrame(frame); if (!eng) return; acc = Math.min(.08, acc + (now - last) / 1000); last = now; try { while (acc >= eng.STEP) { eng.step(); acc -= eng.STEP; } eng?.paint(); } catch (e) { fail(e); } };
+  function play({ src, game, mute }) {
+    cancelAnimationFrame(raf); eng = null; let r; const n = ++seen; try { r = load(src, game.code); } catch (e) { return fail(e); } if (!r) return fail('よみこめません');
+    try { eng = r.makeEngine({ Art: r.makeArt(), game, canvas: c, post, build: () => r.rule() }); eng.mute(!!mute); size(); last = performance.now(); acc = 0; } catch (e) { return fail(e); }
+    raf = requestAnimationFrame(frame); post({ ready: 1 }); document.fonts.load('40px "Dela Gothic One"', game.title + game.how + 'タップでスタート0123456789').catch(() => { });
+  }
+  function check({ src, game, id }) {
+    const text = `${src.art}\n${src.engine}\n${src.tryout}\nconst rule=(${wrap(game.code)})();try{postMessage(tryOut(makeEngine,makeArt,()=>rule(),${JSON.stringify(game).replace(/</g, '\\u003c')}))}catch(e){postMessage({ok:false,err:String(e&&e.message||e).slice(0,200)})}`;
+    let done = false; const end = m => { if (done) return; done = true; clearTimeout(tm); worker?.terminate(); worker = null; post({ checked: m, id }); }, tm = setTimeout(() => end({ ok: false, err: 'とちゅうで 止まりました（終わらない くりかえし）' }), 7000);
+    try { worker = new Worker(URL.createObjectURL(new Blob([text], { type: 'text/javascript' }))); worker.onmessage = e => end(e.data); worker.onerror = e => { e.preventDefault?.(); end({ ok: false, err: String(e.message || 'プログラムの 書きまちがい').slice(0, 200) }); }; } catch { end({ ok: true, skip: true }); }
+  }
+  addEventListener('message', e => { if (e.source !== up) return; const m = e.data || {}; if (m.play) play(m); else if (m.check) check(m); else if (m.stop) { cancelAnimationFrame(raf); eng = null; } else if ('mute' in m) eng?.mute(m.mute); else if (m.again) { try { eng?.begin(); } catch (q) { fail(q); } } });
+  const at = e => eng.at(e.clientX, e.clientY), safe = f => e => { e.preventDefault(); if (!eng) return; try { f(e); } catch (q) { fail(q); } };
+  c.addEventListener('pointerdown', safe(e => { try { c.setPointerCapture(e.pointerId); } catch { } eng.press(e.pointerId, ...at(e)); })); c.addEventListener('pointermove', safe(e => eng.drag(e.pointerId, ...at(e)))); for (const n of ['pointerup', 'pointercancel']) c.addEventListener(n, safe(e => eng.lift(e.pointerId))); c.addEventListener('contextmenu', e => e.preventDefault());
+  addEventListener('resize', size); document.addEventListener('visibilitychange', () => { last = performance.now(); }); if (location.hash === '#test') window.__eng = () => eng; post({ hello: 1 });
+}
+</script>
+</body>
+</html>
