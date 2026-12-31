@@ -1,0 +1,5 @@
+.as{position:relative;overflow:hidden;background:#8fd470;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.as-c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.as-t{position:absolute;top:14px;left:64px;right:64px;margin:0;text-align:center;pointer-events:none;color:#fff;font:400 clamp(20px,6.200vw,32px)/1.25 "RocknRoll One","M PLUS Rounded 1c",sans-serif;-webkit-text-stroke:8px #1d2b64;paint-order:stroke fill;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+.as-ok{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);min-height:60px;padding:8px 34px;border:0;border-radius:30px;background:#ff5a4e;color:#fff;font:400 22px "RocknRoll One",sans-serif;box-shadow:0 5px 0 #b22d28,0 0 0 6px #ffd23f;white-space:nowrap;cursor:pointer}
+.as-ok[hidden]{display:none}

@@ -1,0 +1,7 @@
+{
+  "name": "cost-test",
+  "private": true,
+  "type": "module",
+  "scripts": { "check": "node test.mjs", "run-paid": "node test.mjs --yes" },
+  "dependencies": { "@anthropic-ai/sdk": "^1.25.0" }
+}

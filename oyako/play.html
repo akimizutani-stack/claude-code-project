@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>とどいた ゲーム</title>
+<meta property="og:title" content="ゲームが とどきました">
+<meta property="og:image" content="https://akimizutani-stack.github.io/claude-code-project/img/top.jpg">
+<meta name="robots" content="noindex">
+<meta name="description" content="子どもの言葉から生まれた小さなゲームです。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=RocknRoll+One&display=swap">
+<link rel="stylesheet" href="engine.css">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{height:100%}
+body{margin:0;background:#ffd23f;color:#1d2b64;font:500 17px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;color-scheme:light}
+#g{position:fixed;inset:0}main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px 20px;text-align:center}
+h1{font:400 clamp(32px,9vw,50px)/1.2 "RocknRoll One",sans-serif;margin:0;text-wrap:balance}p{margin:0;max-width:26em}canvas#th{width:min(100%,360px);border-radius:28px}
+button,a.b{font:400 21px "RocknRoll One",sans-serif;min-height:60px;padding:14px 28px;border:0;border-radius:30px;background:#ff5a4e;color:#fff;box-shadow:0 5px 0 #b22d28;text-decoration:none;cursor:pointer;width:min(100%,340px)}
+a.b{background:#fff;color:#1d2b64;box-shadow:0 5px 0 #d9a91b;font-size:17px;min-height:52px}button:focus-visible,a:focus-visible{outline:4px solid #1d2b64;outline-offset:3px}
+</style>
+</head>
+<body>
+<div id="g" class="as" hidden></div>
+<main id="m"><canvas id="th" width="720" height="624" hidden></canvas><h1 id="t">よみこみちゅう</h1><p id="p"></p><button id="go" hidden>あそぶ</button><a class="b" href="../">ほかの ゲームも 見る</a></main>
+<script src="engine.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);let d=null,game=null;
+const show=on=>{$('g').hidden=!on;$('m').hidden=on};
+const play=()=>{game?.stop();show(true);game=Asobi.mount($('g'),d.g,{onEnd(){setTimeout(()=>{game?.stop();game=null;show(false);$('go').textContent='もう一回 あそぶ'},3500)}})};
+const load=async()=>{game?.stop();game=null;show(false);d=await Asobi.unpack(location.hash.slice(1));$('go').hidden=$('th').hidden=!d;
+  $('t').textContent=d?d.g.title:'ゲームが 見つかりません';$('p').textContent=d?(d.by?`${d.by}が 作ったゲーム`:'子どもの言葉から 生まれたゲーム'):'リンクが途中で切れているかもしれません。もう一度送ってもらってください。';if(d){document.title=d.g.title;Asobi.thumb($('th'),d.g)}};
+$('go').onclick=play;addEventListener('hashchange',load);load();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>しゃべって つくる</title>
+<meta name="claude:search" content="小さい子どもが話した言葉を、親子ですぐ遊べる小さなゲームに変えるページ。子どもの言葉を声か文字で入れると、AIが聞き取った内容を返し、あつめる、ほる、つむ、待つ、あけるなどの部品でゲームを組み立てる。遊んだあとに言葉で直せて、作品と言葉がアルバムに残る。見本のゲームつき。Voice-to-game maker for toddlers and parents.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=RocknRoll+One&display=swap">
+<link rel="stylesheet" href="engine.css">
+<style>
+:root{color-scheme:light;--ink:#1d2b64;--sun:#ffd23f;--red:#ff5a4e}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html,body{height:100%}
+body{margin:0;background:var(--sun);color:var(--ink);font:500 17px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif}
+h1,h2,.go,.mic span{font-family:"RocknRoll One","M PLUS Rounded 1c",sans-serif;font-weight:400}h1{font-size:clamp(34px,10vw,54px);line-height:1.15;margin:0}h2{font-size:23px;line-height:1.3;margin:0}p{margin:0}
+.pane{min-height:100%;max-width:640px;margin:auto;padding:26px 18px 34px;display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}button:focus-visible,textarea:focus-visible,input:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+.go{width:min(100%,360px);min-height:62px;padding:10px 20px;border-radius:31px;background:var(--red);color:#fff;font-size:22px;box-shadow:0 5px 0 #b22d28}.go.w{background:#fff;color:var(--ink);box-shadow:0 5px 0 #d9a91b;font-size:18px;min-height:54px}.go:active{transform:translateY(4px);box-shadow:none}.go:disabled{opacity:.45}
+.mic{width:min(52vw,210px);aspect-ratio:1;border-radius:50%;background:var(--red);color:#fff;box-shadow:0 8px 0 #b22d28,0 0 0 12px #fff6;display:grid;place-content:center;justify-items:center;gap:4px}.mic svg{width:74px}.mic span{font-size:19px;line-height:1.2}.mic.on{animation:b .7s infinite alternate}@keyframes b{to{box-shadow:0 8px 0 #b22d28,0 0 0 30px #fff6}}
+textarea,input[type=text]{width:100%;font:inherit;font-size:19px;color:var(--ink);background:#fff;border:0;border-radius:22px;padding:14px 18px}textarea{min-height:128px;resize:vertical}label{display:block;width:100%;text-align:left;font-weight:800}label input,label textarea{margin-top:6px;font-weight:500}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}.cards button{background:#fff;border-radius:22px;padding:0 0 12px;overflow:hidden;font-weight:800;line-height:1.35;display:flex;flex-direction:column;gap:6px}.cards canvas{width:100%;display:block}.cards small{display:block;padding:0 12px;font-size:13px;font-weight:500;text-align:left}.cards b{padding:0 10px;font-size:17px}
+.hs{background:#fff;border-radius:28px;padding:20px;width:100%;font-size:20px;line-height:1.6}.sp{margin-top:auto}.row{display:flex;gap:10px;width:100%;justify-content:center}.row .go{flex:1}
+#g{position:fixed;inset:0}#bar{position:fixed;top:10px;left:8px;z-index:2}#bar button{width:48px;height:48px;border-radius:17px;background:#fffd;display:grid;place-items:center;padding:0}
+.kn{width:100%;background:#fff;border-radius:24px;padding:12px 18px}.kn label{display:grid;grid-template-columns:5.500em 1fr;align-items:center;gap:10px}input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--red)}
+.rep{background:#fff;border-radius:24px;padding:16px 18px;text-align:left;width:100%;display:grid;gap:8px}.rep q{font-size:20px;font-weight:800;quotes:"「" "」"}
+#mk{justify-content:center}#mk canvas{width:min(100%,380px);height:260px}.msg{background:#fff;border-radius:18px;padding:10px 16px;font-weight:800}
+.word{min-height:3.200em;font-size:19px;font-weight:800}
+@media(prefers-reduced-motion:reduce){.mic.on{animation:none;box-shadow:0 8px 0 #b22d28,0 0 0 20px #fff}}
+</style>
+</head>
+<body>
+<section class="pane" id="home"><h1>しゃべると、<br>ゲームに なる。</h1>
+<div id="maker" hidden><button class="mic" id="mic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg><span id="mt">おして<br>はなしてね</span></button></div>
+<p id="lead">おうちの人が ボタンを おして、子どもの お話を そのまま 入れます。</p>
+<div id="nomake" class="msg" hidden>この場所では、見本で遊べます。作る機能は準備中です。</div>
+<h2>みほんで あそぶ</h2><div class="cards" id="sam"></div>
+<div id="albw" hidden style="width:100%"><h2 style="margin-bottom:12px">ことばの アルバム</h2><div class="cards" id="alb"></div></div></section>
+<section class="pane" id="talk" hidden><h2 id="th">どんな ゲームに する？</h2><p id="ti"></p>
+<label>子どもの ことば（まちがいも そのままで）<textarea id="wo" maxlength="1200"></textarea></label>
+<label id="exl">おうちの人の ひとこと（なくてもOK）<input type="text" id="ex" maxlength="200" autocomplete="off"></label>
+<label id="nil">作った人の よびな（なくてもOK。本名は さけてね）<input type="text" id="ni" maxlength="12" autocomplete="off"></label>
+<p id="er" class="msg" hidden role="alert"></p><button class="go sp" id="mak">ゲームに する</button><button class="go w" id="bk">もどる</button></section>
+<section class="pane" id="mk" hidden><canvas id="mc" width="760" height="520"></canvas><h2>ゲームを 作っているよ</h2><p class="word" id="mw"></p><button class="go w" id="st">やめる</button></section>
+<section class="pane" id="cf" hidden><canvas id="ct" width="720" height="624" style="width:min(100%,340px);border-radius:28px"></canvas><h2 id="cn"></h2><p class="hs" id="cs"></p><button class="go sp" id="yes">そう！ あそぶ</button><button class="go w" id="no">ちがうよ、なおす</button></section>
+<div id="g" class="as" hidden></div><div id="bar" hidden><button id="hm" aria-label="もどる"><svg viewBox="0 0 24 24" width="28" fill="none" stroke="#1d2b64" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+<section class="pane" id="end" hidden><h1 id="et"></h1><button class="go" id="ag">もう一回</button><button class="go w" id="fx">ことばで なおす</button>
+<div class="kn"><h2>つまみで かえる</h2><label>はやさ<input type="range" id="k1" min="0.5" max="2" step="0.25" value="1"></label><label>おおきさ<input type="range" id="k2" min="0.7" max="1.6" step="0.1" value="1"></label><label>かず<input type="range" id="k3" min="0.5" max="2" step="0.25" value="1"></label></div>
+<div class="rep" id="rp"><h2>おうちの人へ</h2><p>子どもの言葉</p><q id="r1"></q><p id="r2"></p><p id="r3"></p></div>
+<button class="go w" id="cp">送るリンクを コピー</button><p id="cm" role="status"></p><button class="go w" id="de">アルバムから けす</button><button class="go w" id="eh">さいしょに もどる</button></section>
+<script src="engine.js"></script><script src="prompt.js"></script><script src="samples.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),PLAY='https://akimizutani-stack.github.io/claude-code-project/oyako/play.html#',P=['home','talk','mk','cf','end'];
+const cl=window.claude,use=n=>cl?.use?cl.use(n).catch(()=>null):Promise.resolve(null);
+let sample=null,dict=null,tts=null,db=null,me=null,game=null,cur=null,fixing=false,abort=null,rec=null,base='',alb=[],raf=0,del=false;
+const show=p=>{for(const i of P)$(i).hidden=i!==p;$('g').hidden=$('bar').hidden=p!=='play';if(p!=='play'){game?.stop();game=null}if(p!=='mk')cancelAnimationFrame(raf);scrollTo(0,0)};
+/* ---- アルバム：db があれば自分だけの場所へ、なければこの端末へ ---- */
+const KEY='oyako-v1',col=()=>'data/users/'+me,local=()=>{try{localStorage.setItem(KEY,JSON.stringify(alb.slice(0,40)))}catch{}};
+const keep=async g=>{const i=alb.findIndex(a=>a.id===g.id);i<0?alb.unshift(g):alb[i]=g;local();album();if(db&&me)await db.doc(col()+'/'+g.id).set(g).catch(()=>{})};
+const drop=async g=>{alb=alb.filter(a=>a.id!==g.id);local();album();if(db&&me)await db.doc(col()+'/'+g.id).delete().catch(()=>{})};
+const okay=a=>a&&typeof a.id==='string'&&Asobi.clean(a.r);
+const loadAlb=async()=>{try{alb=JSON.parse(localStorage.getItem(KEY)||'[]').filter(okay)}catch{alb=[]}album();if(!db||!me)return;try{const s=await db.collection(col()).get();for(const d of s.docs){const v=d.data();if(okay(v)&&!alb.some(a=>a.id===v.id))alb.push(JSON.parse(JSON.stringify(v)))}alb.sort((a,b)=>(b.at||0)-(a.at||0));album()}catch{}};
+const card=(o,r,sub,f)=>{const b=document.createElement('button'),v=document.createElement('canvas'),t=document.createElement('b'),s=document.createElement('small');v.width=450;v.height=390;t.textContent=r.title;s.textContent=sub;b.append(v,t,s);b.onclick=f;o.append(b);Asobi.thumb(v,r)};
+const album=()=>{$('albw').hidden=!alb.length;$('alb').textContent='';for(const g of alb)card($('alb'),g.r,(g.by?g.by+'　':'')+'「'+g.words[0].slice(0,34)+(g.words[0].length>34?'…':'')+'」',()=>{cur=g;play()})};
+/* ---- あそぶ ---- */
+const knobs=()=>({speed:+$('k1').value,size:+$('k2').value,count:+$('k3').value});
+const setK=k=>{['speed','size','count'].forEach((n,i)=>$('k'+(i+1)).value=k?.[n]||1)};
+const play=()=>{setK(cur.knobs);show('play');game=Asobi.mount($('g'),cur.r,{knobs:cur.knobs,onEnd(){setTimeout(()=>game&&done(),2600)}})};
+const done=()=>{show('end');del=false;$('de').textContent='アルバムから けす';$('et').textContent=cur.r.title;$('fx').hidden=!sample;$('de').hidden=!!cur.sample;$('rp').hidden=!!cur.sample;$('cm').textContent='';$('r1').textContent=cur.words.at(-1);$('r2').textContent=cur.r.note?.did||'';$('r3').textContent=cur.r.note?.ask?'聞いてみてください：「'+cur.r.note.ask+'」':''};
+for(const i of['k1','k2','k3'])$(i).oninput=()=>{cur.knobs=knobs();if(!cur.sample)keep(cur)};
+$('ag').onclick=play;$('hm').onclick=()=>cur?.id||cur?.sample?done():show('home');$('eh').onclick=()=>show('home');
+$('de').onclick=()=>{if(!del){del=true;$('de').textContent='もう一度おすと、けします';return}drop(cur);show('home')};
+$('cp').onclick=async()=>{const m=$('cm');try{const h=await Asobi.pack(cur.r,cur.by||'');await navigator.clipboard.writeText(PLAY+h);m.textContent='コピーしました。LINEなどに貼れます。開けるのは、おうちの人がGitHubの公開設定をしたあとです。'}catch{m.textContent='コピーできませんでした。ブラウザで開いて、もう一度おしてください。'}};
+/* ---- はなす ---- */
+const put=t=>{$('wo').value=(base+t).slice(0,1200)},micOff=()=>{$('mic').classList.remove('on')};
+const talk=f=>{fixing=f;show('talk');$('th').textContent=f?'どこを かえたい？':'どんな ゲームに する？';$('exl').hidden=$('nil').hidden=f;$('er').hidden=true;if(f)$('wo').value='';base=$('wo').value;$('mak').textContent=f?'なおす':'ゲームに する'};
+const tip=s=>{$('ti').textContent=s};
+const listen=()=>{base=$('wo').value;if(base)base+=' ';
+  if(dict){dict.start().then(()=>tip('きいているよ。おわったら「ゲームに する」を おしてね。')).catch(()=>{tip('声が使えませんでした。キーボードのマイクか、文字で入れてください。');$('wo').focus()});return}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){tip('キーボードの マイクの しるしを おすと、声で入れられます。');$('wo').focus();return}
+  try{rec=new SR();rec.lang='ja-JP';rec.continuous=true;rec.interimResults=true;rec.onresult=e=>put([...e.results].map(r=>r[0].transcript).join(''));rec.onerror=()=>{tip('ここでは 声のボタンが使えません。キーボードのマイクか、文字で入れてください。');$('wo').focus()};rec.start();tip('きいているよ。おわったら「ゲームに する」を おしてね。')}catch{tip('キーボードのマイクか、文字で入れてください。');$('wo').focus()}};
+const hush=async()=>{try{rec?.stop()}catch{}rec=null;try{await dict?.stop()}catch{}};
+$('mic').onclick=()=>{$('wo').value='';talk(false);listen()};$('bk').onclick=()=>{hush();fixing?done():show('home')};
+$('fx').onclick=()=>{talk(true);listen()};
+/* ---- つくる ---- */
+const waiting=words=>{show('mk');const c=$('mc'),x=c.getContext('2d'),q=words.split(/[\s、。]+/).filter(Boolean),t0=performance.now(),C=['#ff5a4e','#4aa8f0','#4fc36a','#a56bea','#fff'];const f=n=>{const t=(n-t0)/1000;x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,380,260);for(let i=0;i<5;i++){const a=70+i*60,y=196-Math.abs(Math.sin(t*2.600+i*.6))*92;x.fillStyle='#0002';x.beginPath();x.ellipse(a,222,24-(196-y)*.1,6,0,0,7);x.fill();x.save();x.translate(a,y);x.rotate(t*1.500+i);x.fillStyle=C[i];x.beginPath();x.roundRect(-23,-23,46,46,i%2?23:12);x.fill();x.restore()}$('mw').textContent=q.length?'「'+q[(t/1.800|0)%q.length].slice(0,40)+'」':'';raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
+const oops=e=>{show('talk');const m=$('er');m.hidden=false;m.textContent=e?.code==='rate_limited'?'いまは混んでいます。少し待ってから、もう一度おしてください。':e?.code==='not_granted'?'Claudeを使う許可がないため、作れませんでした。':'うまく作れませんでした。言葉はそのままなので、もう一度おしてください。'};
+$('mak').onclick=async()=>{await hush();const w=$('wo').value.trim();if(!w){tip('ことばを 入れてね。');$('wo').focus();return}const ex=$('ex').value.trim(),by=$('ni').value.trim().slice(0,12),src=cur,fix=fixing;waiting(w);const a=abort=new AbortController(),t0=Date.now();
+  try{const p=fix?Tanomi.fix(src.r,w):Tanomi.make(w,ex);let r=null,n=0;for(;n<2&&!r;n++)r=Asobi.clean(await sample.json(p,{modelTier:'default',cache:false,signal:a.signal}));if(a!==abort)return;if(!r)throw{};
+    cur={id:fix&&!src.sample?src.id:'g'+Date.now().toString(36),at:fix&&!src.sample?src.at:Date.now(),r,by:fix?src.by||'':by,words:fix?[...src.words,w].slice(-12):[w],knobs:fix?src.knobs||null:null,meta:{sec:Math.round((Date.now()-t0)/1000),tries:n,inn:p.length,out:JSON.stringify(r).length}};
+    show('cf');Asobi.thumb($('ct'),r);$('cn').textContent=r.title;$('cs').textContent=r.say||'こんな ゲームに したよ。';Asobi.chime([523,659,784]);tts?.speak(r.say||r.title,{language:'ja'}).catch(()=>{});keep(cur)}
+  catch(e){if(a===abort)oops(e)}};
+$('st').onclick=()=>{abort?.abort();abort=null;show('talk')};$('yes').onclick=()=>{tts?.stop?.();$('wo').value='';play()};$('no').onclick=()=>{tts?.stop?.();talk(true);tip('ちがう ところを おしえてね。')};
+/* ---- はじめる ---- */
+MIHON.forEach(m=>card($('sam'),m.r,'「'+m.words+'」',()=>{cur={sample:true,r:m.r,words:[m.words]};play()}));
+if(!cl?.use)$('nomake').hidden=false,$('lead').hidden=true;
+else{$('maker').hidden=false;$('mic').disabled=true;$('mt').textContent='じゅんびちゅう';use('sample').then(s=>{sample=s;$('mic').disabled=!s;$('mt').innerHTML='おして<br>はなしてね';if(!s){$('maker').hidden=true;$('nomake').hidden=false;$('lead').hidden=true}});
+  use('dictation').then(d=>{dict=d;d?.onPartial(({text})=>put(text));d?.onFinal(({text})=>{put(text);base=$('wo').value+' '})});use('tts').then(t=>tts=t);
+  Promise.all([use('db'),use('user')]).then(async([d,u])=>{db=d;me=u?await u.id().catch(()=>null):null;loadAlb()})}
+const hot=cl?.hot,boot=d=>{loadAlb();if(d?.wo){$('wo').value=d.wo;$('ex').value=d.ex||'';$('ni').value=d.ni||'';if(d.t)talk(false)}};
+hot?.snapshot?.(()=>({wo:$('wo').value,ex:$('ex').value,ni:$('ni').value,t:!$('talk').hidden&&!fixing}));if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+}
+</script>
+</body>
+</html>
