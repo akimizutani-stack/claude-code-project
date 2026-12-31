@@ -34,7 +34,7 @@ field flower forest sea under(海の中) space night snow autumn spooky(ハロ�
 - {"k":"catch","items":[絵],"into":絵,"n":10} 上から落ちてくるものを受け取る
 - {"k":"chase","items":[絵],"n":5} 動きまわるものをつかまえる
 - {"k":"run","items":[追いかけてくる人],"n":12} にげる、おにごっこ。hero を指で動かして n 秒にげる。つかまると「ぎゅーっ！」となって、また続く
-- {"k":"rub","target":絵,"items":[よごれや雪などの絵],"tool":絵,"n":9} こすってきれいにする、かくれたものを出す
+- {"k":"rub","target":絵,"items":[よごれや雪などの絵],"tool":絵,"n":9} items をこすって消す。きれいにする、かくれたものを出す。かざる、キラキラにする時は使わず、put か tap にする
 - {"k":"grow","target":絵} 押しつづけて大きくする
 - {"k":"stack","items":[絵],"into":絵,"n":7} 積み上げる
 - {"k":"wait","target":絵,"n":300,"unit":"にん","label":"おきゃくさん","friends":[歩く人],"scenes":["flower","field","autumn","spooky"]} ずっと待つ。数が n までふえる。scenes で季節や昼夜が変わる
