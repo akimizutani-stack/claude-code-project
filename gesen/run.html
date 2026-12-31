@@ -5,8 +5,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:">
 <title>ゲームの枠</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap">
-<style>html,body{margin:0;height:100%;background:#14181f;overflow:hidden}canvas{display:block;width:100vw;height:100vh;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yusei+Magic&display=swap">
+<style>html,body{margin:0;height:100%;background:#fff;overflow:hidden}canvas{display:block;width:100vw;height:100vh;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}</style>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -26,7 +26,7 @@
   function play({ src, game, mute }) {
     cancelAnimationFrame(raf); eng = null; let r; const n = ++seen; try { r = load(src, game.code); } catch (e) { return fail(e); } if (!r) return fail('よみこめません');
     try { eng = r.makeEngine({ Art: r.makeArt(), game, canvas: c, post, build: () => r.rule() }); eng.mute(!!mute); size(); last = performance.now(); acc = 0; } catch (e) { return fail(e); }
-    raf = requestAnimationFrame(frame); post({ ready: 1 }); document.fonts.load('40px "Dela Gothic One"', game.title + game.how + 'タップでスタート0123456789').catch(() => { });
+    raf = requestAnimationFrame(frame); post({ ready: 1 }); const t = [...new Set((src.art + src.engine + JSON.stringify(game)).match(/[\u3000-\u30ff\u4e00-\u9fff0-9]/g))].join(''); document.fonts.load('40px "Yusei Magic"', t).then(() => { if (n === seen) size(); }).catch(() => { });
   }
   function check({ src, game, id }) {
     const text = `${src.art}\n${src.engine}\n${src.tryout}\nconst rule=(${wrap(game.code)})();try{postMessage(tryOut(makeEngine,makeArt,()=>rule(),${JSON.stringify(game).replace(/</g, '\\u003c')}))}catch(e){postMessage({ok:false,err:String(e&&e.message||e).slice(0,200)})}`;

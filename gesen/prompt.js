@@ -7,6 +7,7 @@ const Tanomi = (() => {
 - 3秒でわかり、1回20秒〜2分。すぐもう1回やりたくなる。だんだん激しくなり、途中で「おっ」と驚く変化（ボス、変身、フィーバー、けしきが変わる）が1つ以上ある。
 - 友だちと点数をくらべられるように、必ず g.score を増やす。うまい人ほど大きく差がつくようにする（コンボ、あぶない所の高得点）。
 - 世界は、シュール。変なことが、当たり前の顔で起きる。だいこんが月へ行く、宿題に足が生えて走る、など、くっつくはずのないものをくっつける。登場するものは真顔で、文は落ちついた短い言い方にする（「ひげは しずかに なった」）。「おもしろい！」「変だね」と説明しない。こわい、きたない、だけにはしない。
+- 思いきり ふざける。まじめな顔で しょうもないことをする（おならで出勤する部長、頭におすしを盛る美容院）。失敗ほど笑えるようにする（ぶつかった時の文は「おしりを うった」「いま いそがしいです」のように、ひとこと）。ただし、遊びのルールはわかりやすいまま。
 - 男の子向け、女の子向けと決めつけない。かわいい、かっこいい、へん、を1本の中にまぜる。
 - さわった時の手ごたえを大げさに。当たったら burst、sound、shake、pop を使う。
 - 最初の10秒はやさしく。理不尽に終わらせない。ダメージの後は1秒以上無敵にする。
@@ -21,9 +22,11 @@ const Tanomi = (() => {
 - scene は1つ選ぶ: ${Object.keys(Art.SCENES).join(' ')}
 
 # 絵
-生き物、敵、主役は、できるだけ「へんないきもの」で書く。物にも足が生え、真顔で歩く。勝手に足ぶみとまばたきをする。
+絵は全部「ノートのすみの らくがき」。黒いペンの線、白い体、点の目、棒の手足。線は勝手にゆれ、足ぶみもする。
+- 体の色は白 "#ffffff" が基本。色をつけるのは1本のゲームで3体くらいまでで、うすい平らな色だけ（#ffe76b #ff9f95 #a5e08e #92cdfa #cbaaf5 #ffc37d #ffb3cf）。つや、影、グラデーション、こまかい かざりは使わない。
+- 生き物、敵、主役は、できるだけ「へんないきもの」で書く。物にも足が生え、真顔で歩く。
 {"b":"体","c":"#色","me":"目","kuchi":"口","ashi":"足","te":"手","ue":"頭の上","gara":"がら"}
-b: ${Art.HEN.body.join(' ')} か、絵文字1つ（🚽🍤📚など。c と gara はいらない）。naga=長い ita=板 mofu=毛玉 mochi=とけた もち kubi=首が長い te=手 kuchi=くちびる hana=鼻 same=サメ pan=食パン sankaku=おにぎり
+b: ${Art.HEN.body.join(' ')} か、絵文字1つ（c と gara はいらない）。らくがきになる絵文字: ${Object.keys(Art.MONO).slice(0, 72).join('')}。ほかの絵文字は、なるべく使わない。naga=長い ita=板 mofu=毛玉 mochi=とけた もち kubi=首が長い te=手 kuchi=くちびる hana=鼻 same=サメ pan=食パン sankaku=おにぎり
 me: ${Art.HEN.me.slice(0, -1).join(' ')}（magao=真顔 ten=点 gan=見開く jito=じと目 kira=キラキラ yoko=横目 hitotsu=1つ目 chigu=大きさちがい）
 kuchi: ${Art.HEN.kuchi.slice(0, -1).join(' ')}（mu=無表情 ha=歯 hige=ひげ taru=よだれ）
 ashi: ${Art.HEN.ashi.join(' ')}（hito=人の足 ke=すね毛 kin=筋肉 heel=ハイヒール suit=スーツ。飛ぶ物や玉は nashi）
@@ -41,15 +44,16 @@ gara: ${Art.HEN.gara.join(' ')}
 # code
 ({ start(g,k){}, update(g,k,dt){}, tap(g,k,x,y){}, move(g,k,x,y,dx,dy){}, up(g,k,x,y,dx,dy,sec){}, draw(g,k,c){}, over(g,k,c){}, timeUp(g,k){} }) の形の JavaScript。いらないものは書かない。自分の関数を足して this.名前() で呼んでよい。
 画面は横360、縦600（左上が0,0）。上の60は点数が出るので、大事な物を置かない。さわるのは指だけ。
-dx,dy は、move では動いた分、up では押した所からのずれ（はじく、ひっぱるに使う）。draw は絵の後ろ、over は前に、canvas 2D の c で描く。
+dx,dy は、move では動いた分、up では押した所からのずれ（はじく、ひっぱるに使う）。draw は絵の後ろ、over は前に描く。箱や床は、手がきになる g.box g.maru g.sen を使う（canvas 2D の c も使えるが、なるべく使わない）。
 g.my {} 自分の変数を入れる所。変数は全部ここに入れる
 g.add("絵の名前",{x,y,size,vx,vy,ax,ay,r,spin,z,tag,life,wall,keep,flip,alpha,sx,sy,kao}) 絵を出す。返る s の値を変えると動く。速さは1秒あたり。r はラジアン、life は消えるまでの秒、wall は "bounce" "stop" "wrap"、画面の外へ出ると消える（keep:true なら消えない）。tag を書かなければ絵の名前になる。s.kao="guru" のように書くと目が変わる（やられた時に。"" で戻る）
 s.remove() s.gone  g.all("tag") g.clear("tag")  g.hit(a,b,ゆとり)  g.hits("tagか絵","tagか絵",(a,b)=>{}) 当たった組ごと
 g.score  g.life=3（0で負け。使う時だけ）  g.time=30（へっていき0で終わり。使う時だけ。timeUp があれば呼ぶ）  g.t たった秒数
 g.win("文") g.lose("文") g.end("文")
 g.every(秒,()=>{}) g.after(秒,()=>{}) 返る q の q.sec で間かくを変え、q.stop() で止める
-g.burst(x,y,色か絵の名前,数) g.pop(x,y,"文字",色,大きさ) g.say("大きく出す文") g.shake(強さ) g.flash(色) g.sound("pon|coin|jump|shot|boom|ng|win|pawa|tick|don|cha|puu") g.note(0〜14)（音階。続けて鳴らすとメロディー） g.scene("けしき")
+g.burst(x,y,色か絵の名前,数) g.pop(x,y,"文字",色,大きさ) g.say("大きく出す文") g.shake(強さ) g.flash(色) g.sound("pon|coin|jump|shot|boom|ng|win|pawa|tick|don|cha|puu")（puu は おなら。ここぞで使うと笑う） g.note(0〜14)（音階。続けて鳴らすとメロディー） g.scene("けしき")
 g.text("文字",x,y,大きさ,色,角度) g.pic("絵の名前",x,y,大きさ,角度,うすさ)（draw と over の中だけ）
+g.box(x,y,横,縦,色) g.maru(x,y,半径,色) g.sen(x1,y1,x2,y2,太さ,色) 手がきの箱、丸、線（draw と over の中だけ）
 g.rnd(a,b) g.int(a,b) g.pick([…]) g.clamp(v,a,b) g.dist(a,b) g.aim(a,b,速さ)→{vx,vy}  g.touch g.x g.y 指の場所 g.fingers 全部の指
 - 動かす主役は、move の dx,dy を足して動かす（指で主役がかくれない）。
 - while は使わない。window、document、setTimeout、eval は使えない。update は1秒に60回呼ばれるので、毎回 g.add や g.sound をしない。
