@@ -43,6 +43,71 @@ const SAMPLES = (() => {
         tap(g, k, x, y) { const m = g.my; if (m.done || Math.hypot(x - m.h.x, y - m.h.y) > m.h.size * .6) return; m.nade++; m.idle = 0; m.h.sy = .85; m.h.sx = 1.12; g.burst(x, y, '#ffb3cf', 4); g.note(m.nade % 8); if (m.nade % 4 === 1) g.fuki(m.h, g.pick(['えへへ', 'そこ すき', 'もっと なでて', 'くすぐったい']), 1.2); },
         update(g, k, dt) { const m = g.my, h = m.h; h.sx += (1 - h.sx) * dt * 8; h.sy += (1 - h.sy) * dt * 8; if (!m.done) { m.idle += dt; h.x = 180 + Math.sin(g.t * 1.3) * 14; if (m.idle > 5) { m.idle = 0; g.fuki(h, g.pick(['…おやつ まだ？', 'なでても いいよ', 'ねちゃうよ']), 2); } } }
       })) },
+    { id: 'manin', title: 'まんいん でんしゃ', how: 'よこに うごかす。タップで まわす。おなじ 4にんで おります', scene: 'town',
+      pics: { sushi: { label: 'おすし', pic: { b: '🍣', me: 'magao', kuchi: 'mu', ashi: 'nashi', te: 'nashi' } }, pan: { label: 'プリンさん', pic: { b: '🍮', me: 'jito', kuchi: 'he', ashi: 'nashi', te: 'nashi' } }, same: { label: 'あおい ひと', pic: { b: 'maru', c: '#92cdfa', me: 'nemu', kuchi: 'hige', ashi: 'nashi', te: 'nashi', ue: 'shichisan' } }, nasu: { label: 'みどりの ひと', pic: { b: 'shikaku', c: '#a5e08e', me: 'gan', kuchi: 'mu', ashi: 'nashi', te: 'nashi', ue: 'happa' } }, piman: { label: 'しろい ひと', pic: { b: 'sankaku', c: '#ffffff', me: 'yoko', kuchi: 'kuchibiru', ashi: 'nashi', te: 'nashi' } }, sumo: { label: 'おおきい おきゃく', pic: { b: 'maru', c: '#ffb3cf', me: 'oko', kuchi: 'he', ashi: 'nashi', te: 'koshi', ue: 'odango' } } },
+      knobs: { speed: { label: 'おちる はやさ', min: .4, max: 12, v: 1.3 }, shu: { label: 'しゅるいの おおさ', min: 2, max: 5, v: 4 }, kazu: { label: 'なんにんで おりる', min: 2, max: 7, v: 4 } },
+      ideas: ['ときどき ばくだんも のってくる', 'ふたりで きょうそうしたい', 'しゃしょうさんが じゃまする'],
+      code: src(() => ({
+        K: ['sushi', 'pan', 'same', 'nasu', 'piman'], D: [[0, -1], [1, 0], [0, 1], [-1, 0]],
+        X: x => 65 + x * 46, Y: y => 115 + y * 46,
+        start(g, k) { const m = g.my; m.b = Array.from({ length: 6 }, () => Array(10).fill(null)); m.out = m.rank = m.n = m.acc = 0; m.next = this.pair(g, k); this.spawn(g, k); },
+        pair(g, k) { return [0, 1].map(() => this.K[g.int(0, Math.round(k.shu) - 1)]); },
+        spawn(g, k) {
+          const m = g.my; if (m.b[2][0]) { g.end(g.pick(['ドアが しまりません', 'つぎの でんしゃを おまちください', 'ぎゅうぎゅうです'])); return; } m.n++; if (m.rank && m.n % 7 === 0) this.big(g);
+          m.p = { x: 2, y: 0, d: 0, s: m.next.map(n => g.add(n, { x: this.X(2), y: 80, size: 54, keep: true, z: 2 })) }; m.next = this.pair(g, k); m.t = 0; m.fast = false; this.show(g);
+        },
+        big(g) { const m = g.my, x = g.pick([0, 1, 3, 4, 5].filter(x => !m.b[x][2])); if (x === undefined) return; const y = m.b[x].findLastIndex(s => !s), s = m.b[x][y] = g.add('sumo', { x: this.X(x), y: 60, size: 58, keep: true }); g.to(s, { y: this.Y(y) }, .35, () => { g.shake(8); g.sound('don'); g.fuki(s, 'よっこいしょ', 1); }); },
+        cells: (p, x, y, d, D) => [[x, y], [x + D[d][0], y + D[d][1]]],
+        go(g, dx, dy, dd) { const m = g.my, p = m.p, d = (p.d + dd) % 4; for (const q of dd ? [0, -1, 1] : [0]) { const x = p.x + dx + q, y = p.y + dy; if (this.cells(p, x, y, d, this.D).every(([a, b]) => a >= 0 && a < 6 && b < 10 && !(b >= 0 && m.b[a][b]))) { p.x = x; p.y = y; p.d = d; this.show(g); return true; } } return false; },
+        show(g) { const p = g.my.p; this.cells(p, p.x, p.y, p.d, this.D).forEach(([a, b], i) => g.to(p.s[i], { x: this.X(a), y: this.Y(b) }, .07)); },
+        land(g, k) {
+          const m = g.my, p = m.p; m.p = null; g.sound('pon'); let full = false;
+          this.cells(p, p.x, p.y, p.d, this.D).map(([a, b], i) => [a, b, p.s[i]]).sort((a, b) => b[1] - a[1]).forEach(([a, , s]) => { const y = m.b[a].findLastIndex(q => !q); if (y < 0) { full = true; return; } m.b[a][y] = s; s.sy = .7; g.to(s, { x: this.X(a), y: this.Y(y), sy: 1 }, .16); });
+          if (full) { g.end('のりきれません'); return; } g.after(.2, () => this.check(g, k, 1));
+        },
+        group(m, x, y, n, o) { const s = m.b[x]?.[y]; if (!s || s.pic !== n || o.includes(s)) return o; o.push(s); for (const [a, b] of this.D) this.group(m, x + a, y + b, n, o); return o; },
+        check(g, k, ren) {
+          const m = g.my, out = new Set(); m.b.forEach((c, x) => c.forEach((s, y) => { if (s && s.pic !== 'sumo' && !out.has(s)) { const o = this.group(m, x, y, s.pic, []); if (o.length >= k.kazu) { o.forEach(q => out.add(q)); g.fuki(o[0], ren > 1 ? 'わたしも おります' : g.pick(['おります', 'すみません、おります', 'とおります']), .9); } } }));
+          if (!out.size) { this.spawn(g, k); return; }
+          const n = out.size, p = n * 10 * ren * ren; m.b.forEach((c, x) => c.forEach((s, y) => { if (s?.pic === 'sumo' && this.D.some(([a, b]) => out.has(m.b[x + a]?.[y + b]))) { out.add(s); g.fuki(s, 'では わたしも', .9); } }));
+          g.score += p; m.out += n; g.sound(ren > 1 ? 'pawa' : 'coin'); g.shake(3 * ren); g.pop(180, 300, (ren > 1 ? ren + ' れんぞく ' : '') + '+' + p, '#ffe76b', 24 + ren * 6);
+          m.b = m.b.map(c => c.map(s => out.has(s) ? null : s)); let i = 0; for (const s of out) { const q = s.x < 180 ? -1 : 1; g.note(Math.min(14, i++ + ren * 2)); g.burst(s.x, s.y, '#ffffff', 4); s.keep = false; s.z = 4; s.vx = q * g.rnd(160, 300); s.vy = -g.rnd(120, 260); s.ay = 700; s.spin = q * 4; }
+          g.after(.3, () => { m.b = m.b.map((c, x) => { const l = c.filter(Boolean), r = [...Array(10 - l.length).fill(null), ...l]; r.forEach((s, y) => s && g.to(s, { y: this.Y(y) }, .18)); return r; }); if (m.out >= (m.rank + 1) * 18) { const e = [['うみの なか', 'under'], ['うちゅう まえ', 'space'], ['かざん ぐち', 'volcano'], ['おふろば', 'toire'], ['ゆめの なか', 'yume']][m.rank++ % 5]; g.say('つぎは「' + e[0] + '」えき'); g.scene(e[1]); g.sound('win'); } g.after(.24, () => this.check(g, k, ren + 1)); });
+        },
+        move(g, k, x, y, dx) { const m = g.my; if (!m.p) return; m.acc += dx; for (let i = 0; i < 5; i++) if (Math.abs(m.acc) > 32) { const q = Math.sign(m.acc); m.acc -= q * 32; if (this.go(g, q, 0, 0)) g.sound('tick'); } },
+        up(g, k, x, y, dx, dy, sec) { const m = g.my; m.acc = 0; if (!m.p) return; if (Math.hypot(dx, dy) < 12) { if (this.go(g, 0, 0, 1)) g.sound('cha'); } else if (dy > 60 && dy > Math.abs(dx) * 1.5 && sec < .5) m.fast = true; },
+        update(g, k, dt) { const m = g.my; if (!m.p) return; m.t += dt * (m.fast ? 30 : k.speed * (1 + m.rank * .22)); if (m.t > 1) { m.t = 0; if (!this.go(g, 0, 1, 0)) this.land(g, k); } },
+        draw(g) { g.maru(96, 566, 15, '#8b93a5'); g.maru(264, 566, 15, '#8b93a5'); g.box(37, 86, 286, 472, '#ffffff'); g.sen(180, 92, 180, 552, 1.500, '#dfe6ee'); },
+        over(g) { const n = g.my.next; g.box(324, 92, 35, 76, '#ffe76b', 2); if (n) { g.pic(n[1], 341, 112, 32); g.pic(n[0], 341, 146, 32); } }
+      })) },
+    { id: 'poteto', title: 'ぽてっと がったい', how: 'ゆびで ねらって、はなすと おちる。おなじ こは くっつくよ', scene: 'sweets', mood: 'kawaii',
+      pics: { a1: { label: 'ひよこ', pic: { b: 'hiyoko', c: '#ffe9a0', me: 'kuri', ashi: 'nashi', te: 'nashi' } }, a2: { label: 'ハム', pic: { b: 'hamu', c: '#ffdcb8', me: 'kuri', kuchi: 'w', ashi: 'nashi', te: 'nashi' } }, a3: { label: 'もち', pic: { b: 'maru', c: '#ffc9dc', me: 'niko', kuchi: 'w', ashi: 'nashi', te: 'nashi' } }, a4: { label: 'ペンギン', pic: { b: 'pen', c: '#a9c9ee', me: 'kuri', ashi: 'nashi', te: 'nashi' } }, a5: { label: 'くま', pic: { b: 'kuma', c: '#e0bd9a', me: 'wink', kuchi: 'w', ashi: 'nashi', te: 'nashi' } }, a6: { label: 'いぬ', pic: { b: 'inu', c: '#dccbf7', me: 'uru', kuchi: 'niko', ashi: 'nashi', te: 'nashi' } }, a7: { label: 'ひつじ', pic: { b: 'hitsuji', c: '#ffffff', me: 'nemu', kuchi: 'w', ashi: 'nashi', te: 'nashi' } }, a8: { label: 'おつきさま', pic: { b: 'maru', c: '#ffe76b', me: 'uru', kuchi: 'niko', ashi: 'nashi', te: 'nashi', ue: 'kan' } } },
+      knobs: { size: { label: 'からだの おおきさ', min: .5, max: 1.8, v: 1 }, omosa: { label: 'おもさ', min: 150, max: 4000, v: 1100 }, hane: { label: 'はねやすさ', min: 0, max: .95, v: .12 } },
+      ideas: ['ときどき おじゃまな いわが おちる', 'がったいしたら うたって', 'はこを もっと せまく して'],
+      code: src(() => ({
+        Z: [52, 70, 90, 112, 137, 164, 196, 236],
+        start(g, k) { const m = g.my; m.all = []; m.x = 180; m.dan = 0; m.ren = 0; m.top = 0; m.next = 0; this.hold(g, k); },
+        make(g, k, lv, x, y, o) { const s = g.add('a' + (lv + 1), { x, y, size: this.Z[lv] * k.size, keep: true, ...o }); s.lv = lv; s.age = 0; return s; },
+        hold(g, k) { const m = g.my; m.h = this.make(g, k, m.next, m.x, 108, { z: 3 }); m.next = g.int(0, Math.min(3, 1 + Math.floor(m.top / 2))); },
+        tap(g, k, x) { g.my.x = x; }, move(g, k, x) { g.my.x = x; },
+        up(g, k) { const m = g.my, h = m.h; if (!h) return; h.ay = k.omosa; h.vy = 60; h.z = 1; m.all.push(h); m.h = null; m.ren = 0; g.sound('jump'); g.after(.55, () => this.hold(g, k)); },
+        join(g, k, a, b) {
+          const m = g.my, lv = a.lv + 1, x = (a.x + b.x) / 2, y = (a.y + b.y) / 2; a.remove(); b.remove(); m.ren++; const p = 5 * 2 ** lv * m.ren; g.score += p; g.note(Math.min(14, lv + m.ren)); g.burst(x, y, g.pick(['#ffc9dc', '#ffe9a0', '#c6e2fb', '#cdeec2']), 8 + lv * 2); g.pop(x, y - 20, (m.ren > 1 ? m.ren + ' れんぞく ' : '') + '+' + p, '#ffd3e3', 18 + Math.min(16, lv * 2 + m.ren * 2));
+          const s = this.make(g, k, lv, x, y, { ay: k.omosa, vy: -90 }), z = s.size; s.size = z * .6; g.to(s, { size: z }, .18); m.all.push(s); if (lv > 3) g.shake(lv);
+          if (lv > m.top) { m.top = lv; g.fuki(s, ['', 'ふえた', 'もちっ', 'ぺたぺた', 'くまです', 'わんっ', 'めぇ…ねむい', 'まぶしい？'][lv], 1.4); g.sound(lv > 3 ? 'pawa' : 'coin'); }
+          if (lv === 7) { g.say('おつきさまに なった！'); g.flash('#fff2b0'); g.sound('win'); g.scene('night'); g.after(1.3, () => { if (s.gone) return; m.all = m.all.filter(q => q !== s); s.ay = 0; s.vx = 0; s.vy = -170; s.z = 5; s.keep = false; g.score += 1000; g.fuki(s, 'そらへ かえるね', 2); g.pop(180, 250, '+1000', '#ffe9a0', 44); for (const q of m.all.filter(q => q.lv < 2)) { g.burst(q.x, q.y, 'rainbow', 5); q.remove(); } m.top = 4; }); }
+        },
+        update(g, k, dt) {
+          const m = g.my, R = s => s.size * .37; if (m.h) { const r = R(m.h); m.h.x += (g.clamp(m.x, 22 + r, 338 - r) - m.h.x) * .4; }
+          const L = m.all = m.all.filter(s => !s.gone); let high = false;
+          for (let t = 0; t < 7; t++) { for (let i = 0; i < L.length; i++) { const a = L[i], r = R(a); if (a.gone) continue; if (a.x < 22 + r) { a.x = 22 + r; a.vx = Math.abs(a.vx) * k.hane; } if (a.x > 338 - r) { a.x = 338 - r; a.vx = -Math.abs(a.vx) * k.hane; } if (a.y > 568 - r) { a.y = 568 - r; if (a.vy > 0) a.vy *= -k.hane; a.vx *= .97; }
+            for (let j = i + 1; j < L.length; j++) { const b = L[j]; if (b.gone || a.gone) continue; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, q = r + R(b) - d; if (q <= 0) continue; if (a.lv === b.lv && a.lv < 7) { this.join(g, k, a, b); continue; } const nx = dx / d, ny = dy / d, A = a.size ** 2, B = b.size ** 2, u = B / (A + B), v = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; a.x -= nx * q * u * .8; a.y -= ny * q * u * .8; b.x += nx * q * (1 - u) * .8; b.y += ny * q * (1 - u) * .8; if (v < 0) { const w = -(1 + k.hane) * v; a.vx -= nx * w * u; a.vy -= ny * w * u; b.vx += nx * w * (1 - u); b.vy += ny * w * (1 - u); } } } }
+          for (const s of L) { s.age += dt; s.vx *= .985; s.vy = g.clamp(s.vy, -900, 900); s.r += s.vx * dt / Math.max(12, R(s)); s.r *= .985; if (s.age > 1.2 && s.y - R(s) < 158) high = true; }
+          m.dan = high ? m.dan + dt : 0; if (m.dan > 2) g.end(g.pick(['ぎゅうぎゅうで はいらない', 'みんな なかよく まんいん', 'おふとんが たりないよ']));
+        },
+        draw(g) { const m = g.my; g.box(16, 158, 328, 414, '#fffdf8'); g.sen(20, 158, 340, 158, 3, m.dan ? '#ff9fb8' : '#e8d5dc'); if (m.h) g.sen(m.h.x, 130, m.h.x, 560, 1.500, '#f3dfe6'); },
+        over(g) { const m = g.my; g.text('つぎ', 312, 76, 14); g.pic('a' + (m.next + 1), 338, 78, 34); if (m.dan > .3) g.text('あふれちゃう！', 180, 182, 22, '#ffd3e3'); }
+      })) },
     { id: 'hayaben', title: 'じゅぎょう中の おにぎり', how: 'おしている間だけ たべる。むいたら すぐ はなせ！', scene: 'school',
       pics: { boku: { label: 'たべる ひと', pic: { b: 'maru', c: '#ffffff', me: 'magao', kuchi: 'mu', ashi: 'hito', te: 'dara', ue: 'ippon' } }, sensei: { label: 'せんせい', pic: { b: 'naga', c: '#ffffff', me: 'gan', kuchi: 'hige', ashi: 'suit', te: 'koshi', ue: 'shichisan' } }, ushiro: { label: 'うしろむきの せんせい', pic: { b: 'naga', c: '#ffffff', me: 'nashi', kuchi: 'nashi', ashi: 'suit', te: 'age', ue: 'shichisan' } }, onigiri: { label: 'おにぎり', pic: { e: '🍙' } }, ramen: { label: 'ラーメン', pic: { e: '🍜' } }, cake: { label: 'ケーキ まるごと', pic: { e: '🎂' } } },
       knobs: { eat: { label: 'たべる はやさ', min: .5, max: 8, v: 2 }, kan: { label: 'せんせいの カン', min: .3, max: 4, v: 1 }, fake: { label: 'ひっかけの おおさ', min: 0, max: 10, v: 3 } },
